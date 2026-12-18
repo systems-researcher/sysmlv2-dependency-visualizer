@@ -6,6 +6,11 @@ All notable changes to sysmlv2-dependency-visualizer are documented here. The fo
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-18
+
+### Changed
+- Mouse wheel and trackpad zoom on the Graph tab is about four times faster per step.
+
 ## [1.0.1] - 2026-12-19
 
 Dashboard controls requested in issue 1, a fix for packages declared in several files, and CI that runs the tests.
