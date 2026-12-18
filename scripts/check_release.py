@@ -80,6 +80,12 @@ for g in ["*.py", "src/**/*.py", "tests/**/*.py", "scripts/*.py"]:
         if HEADER_SENTINEL not in path.read_text(encoding="utf-8", errors="ignore")[:300]:
             fails.append(f"header missing: {path}")
 
+# Version fan-out consistency across RELEASE-INFO.txt, manifests, README, docs, and code
+ver_proc = subprocess.run([sys.executable, "scripts/check_versions.py"],
+                          capture_output=True, text=True)
+if ver_proc.returncode != 0:
+    fails.append((ver_proc.stdout + ver_proc.stderr).strip())
+
 if fails:
     print("RELEASE GATE FAILED:")
     for f in fails:

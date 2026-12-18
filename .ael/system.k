@@ -127,6 +127,7 @@ impl.Bind(ref.component("renderer")) {
 
 impl.Bind(ref.component("installer")) {
     owns = [impl.glob("install.py")]
+    verified_by = [impl.file("tests/check_install.py")]
 }
 
 impl.Bind(ref.component("tooling")) {
@@ -135,6 +136,7 @@ impl.Bind(ref.component("tooling")) {
         impl.glob("scripts/check_outputs_agree.py")
         impl.glob("scripts/check_release.py")
         impl.glob("scripts/check_stdlib_only.py")
+        impl.glob("scripts/check_versions.py")
         impl.glob("scripts/gen_skills_index.py")
     ]
 }
@@ -159,5 +161,5 @@ impl.Bind(ref.invariant("edge_endpoint_closure")) {
 
 impl.Bind(ref.component("installer").operation("plan")) {
     code = [impl.symbol("plan", file="install.py")]
-    unverified = [impl.Gap {reason = "No automated test verifies plan() destination paths across all six agent hosts."}]
+    verified_by = [impl.file("tests/check_install.py")]
 }

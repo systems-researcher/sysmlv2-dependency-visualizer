@@ -3,7 +3,7 @@
     "constraint.stdlib_only": {
       "verifier_files": {
         "scripts/check_stdlib_only.py": {
-          "content_hash": "768f130dcd4bfe913708d70652ec7dd945fa5b4edb07c251beffd062e67e4200"
+          "content_hash": "9f6d97719d4a6748b06ea3b1fc1d9c68c905442cf3d031c78ac33bf80190fd07"
         }
       }
     },
@@ -21,6 +21,13 @@
       "verifier_files": {
         "tests/check_parser.py": {
           "content_hash": "199615b0fec1457bfc7ecfc86db0b817e958f2a45f0cfa65c3728bae598445aa"
+        }
+      }
+    },
+    "component.installer": {
+      "verifier_files": {
+        "tests/check_install.py": {
+          "content_hash": "8669fac6c96b755a4c68763ded706bd43141ea5871df966195665ded4887ea72"
         }
       }
     },
@@ -49,6 +56,11 @@
         "install::plan": {
           "file": "install.py",
           "signature_hash": "710c01f142f933d2431c6ed1fe58822a9dec7c8d00a00b7a589e066ff7c9d18e"
+        }
+      },
+      "verifier_files": {
+        "tests/check_install.py": {
+          "content_hash": "8669fac6c96b755a4c68763ded706bd43141ea5871df966195665ded4887ea72"
         }
       }
     },
