@@ -3,7 +3,7 @@
 # SysML v2 dependency visualizer
 
 ![licence MIT](https://img.shields.io/badge/licence-MIT-blue)
-![version 1.0.1](https://img.shields.io/badge/version-1.0.1-informational)
+![version 1.0.2](https://img.shields.io/badge/version-1.0.2-informational)
 ![skills 1](https://img.shields.io/badge/skills-1-informational)
 ![tested with Claude Code](https://img.shields.io/badge/tested%20with-Claude%20Code-orange)
 
@@ -32,7 +32,7 @@ flowchart LR
 Paste this into your coding agent (Claude Code, Codex, Gemini CLI, Copilot CLI or Cursor):
 
 ```text
-Install sysmlv2-dependency-visualizer v1.0.1 from https://github.com/systems-researcher/sysmlv2-dependency-visualizer.
+Install sysmlv2-dependency-visualizer v1.0.2 from https://github.com/systems-researcher/sysmlv2-dependency-visualizer.
 1. Read README.md and docs/skill-usage.md in that repository first.
 2. Check prerequisites: Python 3 is on PATH (use python on Windows, python3 elsewhere).
 3. Clone the repository and run: python install.py   (add --agent codex, gemini, copilot, openclaw, or cursor for other hosts)

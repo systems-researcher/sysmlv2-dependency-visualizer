@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "sysmlv2-dependency-visualizer"
-version: 1.0.1
-date-released: "2026-12-19"
+version: 1.0.2
+date-released: "2026-12-18"
 authors:
   - name: "Systems Researcher"
 repository-code: "https://github.com/systems-researcher/sysmlv2-dependency-visualizer"

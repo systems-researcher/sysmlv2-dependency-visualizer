@@ -1,4 +1,4 @@
 Product: sysmlv2-dependency-visualizer
-Version: 1.0.1
-Built: 2026-12-18T14:25:42Z
-Tag: v1.0.1
+Version: 1.0.2
+Built: 2026-12-18T20:15:01Z
+Tag: v1.0.2
