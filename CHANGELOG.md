@@ -6,6 +6,30 @@ All notable changes to sysmlv2-dependency-visualizer are documented here. The fo
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-19
+
+Dashboard controls requested in issue 1, a fix for packages declared in several files, and CI that runs the tests.
+
+### Added
+- Hide selected package and Restore hidden on the Graph tab. Hidden packages leave the graph, the matrix and the title block counts.
+- Export PNG of the current graph, fully offline.
+- Tidy layout button that re-runs the layout and refits.
+- Key entry for the dashed cycle reference edge, the red-orange dashed line that had no key.
+- CI runs the parser tests, the output agreement mutation tests, the standard-library-only scan and the QSysML agreement check on every push and pull request.
+
+### Changed
+- The Graph tab opens grouped by package hierarchy when the model has nested packages and up to 300 nodes.
+- A package declared in several files (copies of a library, or a package split over files) now resolves to one package node with an edge to every declaring file, so cycles through it are found. One warning per such package lists the files. On the SysML v2 Pilot Implementation repository this raises the package cycles found from 2 to 7.
+- The file-level graph fits to the node extents, so it is centred.
+- The first graph layout waits for the page to settle, so Tidy layout reproduces it.
+
+### Fixed
+- The `output-write-atomic` test row no longer assumes a read-only file blocks replacement on Linux, so `tests/check_parser.py` passes on Linux and Windows.
+
+### Notes
+- Planned, not in this release: free-form notes and drawn lines on the diagram, SVG and matrix export.
+- A file-level view of a repository holding several copies of one library shows edges to every copy.
+
 ## [1.0.0] - 2026-12-18
 
 First public release: one command turns any folder of SysML v2 files into a dependency graph, matrix and cycle report, fully offline.

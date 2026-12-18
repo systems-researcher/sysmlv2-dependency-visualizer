@@ -2,10 +2,10 @@
   "schema_version": 1,
   "tool": {
     "name": "sysmlv2-dependency-visualizer",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "run": {
-    "timestamp_utc": "2026-12-18T10:09:14Z",
+    "timestamp_utc": "2026-12-18T14:28:46Z",
     "target": "qsysml-test",
     "level": "package",
     "exclude_stdlib": false,

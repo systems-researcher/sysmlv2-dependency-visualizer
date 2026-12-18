@@ -187,10 +187,24 @@ with tempfile.TemporaryDirectory() as adir:
                             level="package", exclude_stdlib=False,
                             formats="mermaid")
     aw = [w["message"] for w in adata["warnings"]]
-    check(any("ambiguous package name 'Util'" in m for m in aw),
-          "ambiguous: warning names Util")
-    check(any(e["target"] == "unresolved:Util" for e in adata["edges"]),
-          "ambiguous: edge targets unresolved:Util")
+    check(any("package 'Util' is declared in 2 files" in m for m in aw),
+          "split-package: warning names Util and the file count")
+    check(any(e["target"] == "pkg:Util" and len(e["target_files"]) == 2
+              for e in adata["edges"])
+          and not any(e["target"] == "unresolved:Util" for e in adata["edges"]),
+          "split-package: edge resolves to pkg:Util with both files (F-93)")
+    with tempfile.TemporaryDirectory() as _sp:
+        open(os.path.join(_sp, "a.sysml"), "w", encoding="utf-8").write(
+            "package Util { part def A; }" + chr(10))
+        open(os.path.join(_sp, "b.sysml"), "w", encoding="utf-8").write(
+            "package Util { import App::*; }" + chr(10))
+        open(os.path.join(_sp, "c.sysml"), "w", encoding="utf-8").write(
+            "package App { import Util::*; }" + chr(10))
+        _spd = ad.analyze_tree(_sp, os.path.join(_sp, "o"), level="package",
+                               exclude_stdlib=False, formats="mermaid")
+        _cn = {n for c in _spd["cycles"]["package"] for n in c["nodes"]}
+        check(_cn == {"pkg:Util", "pkg:App"},
+              "split-package: cycle through a package declared in two files is found")
     check(adata["metrics"]["packages_found"]
           < adata["metrics"]["package_declarations"],
           "ambiguous: distinct < declarations")
@@ -554,15 +568,24 @@ with tempfile.TemporaryDirectory() as tmp:
         _o7d = os.path.join(_d7, "seed-ro")
         _seed7(_o7d)
         _ro = os.path.join(_o7d, "dependencies.dot")
-        os.chmod(_ro, _stat.S_IREAD)
+        # Windows: a read-only file blocks os.replace. POSIX: a read-only
+        # directory blocks staging and replace; root ignores modes, so skip (F-94).
+        _ro_target = _ro if os.name == "nt" else _o7d
+        _ro_on = _stat.S_IREAD if os.name == "nt" else 0o555
+        _ro_off = (_stat.S_IWRITE | _stat.S_IREAD) if os.name == "nt" else 0o755
+        _ro_skip = os.name != "nt" and hasattr(os, "geteuid") and os.geteuid() == 0
+        os.chmod(_ro_target, _ro_on)
         try:
             _r = _cli7(_t7, "--out", _o7d)
         finally:
-            os.chmod(_ro, _stat.S_IWRITE | _stat.S_IREAD)
-        check(_r.returncode == 2 and _r.stderr.startswith("error:")
+            os.chmod(_ro_target, _ro_off)
+        if _ro_skip:
+            print("skip: output-write-atomic read-only row (running as root)")
+        else:
+          check(_r.returncode == 2 and _r.stderr.startswith("error:")
               and _same7(_o7d),
-              "output-write-atomic: read-only first target, exit 2, 5 seeded "
-              "outputs byte-identical, zero staging left")
+                "output-write-atomic: read-only first target, exit 2, 5 seeded "
+                "outputs byte-identical, zero staging left")
         _o7e = os.path.join(_d7, "seed-rep")
         _seed7(_o7e)
         _or = os.replace

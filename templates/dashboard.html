@@ -57,6 +57,10 @@ select,input[type=search]{font:13px var(--mono);color:var(--chalk);background:va
   border:1px solid var(--line);border-radius:0;padding:5px 8px}
 input[type=search]{min-width:200px}
 input[type=search]::placeholder{color:var(--muted)}
+.btn{font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--chalk);background:var(--panel);
+  border:1px solid var(--line);border-radius:0;padding:6px 12px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--marker);color:var(--marker)}
+.btn:disabled{opacity:.45;cursor:default}
 .hint{color:var(--muted);font-size:12px;margin-left:auto;max-width:60ch}
 .cyc{color:var(--redline);font-weight:600}
 
@@ -101,6 +105,7 @@ footer{border-top:1px solid var(--line)}
 .key u.rf{border-top-style:dashed}
 .key u.al{border-top-style:dotted}
 .key u.cl{border-top-color:var(--redline)}
+.key u.cd{border-top:2px dashed var(--redline)}
 @media (max-width:900px){
   body{padding:10px}
   .sheet{height:auto;min-height:calc(100vh - 20px)}
@@ -136,7 +141,11 @@ footer{border-top:1px solid var(--line)}
 <input id="q" type="search" placeholder="Search node" aria-label="Search node">
 <label><input id="ext" type="checkbox" checked> show external stdlib</label>
 <label><input id="grp" type="checkbox"> grouped (compound)</label>
-<span class="hint">Click a node: upstream and downstream highlight. Click background to clear. <span class="cyc">Red: cycle.</span></span>
+<button class="btn" id="hide" type="button" disabled>Hide selected</button>
+<button class="btn" id="restore" type="button" disabled>Restore hidden</button>
+<button class="btn" id="tidy" type="button">Tidy layout</button>
+<button class="btn" id="png" type="button">Export PNG</button>
+<span class="hint">Click a node: upstream and downstream highlight, then hide it if it is not relevant. Click background to clear. <span class="cyc">Red: cycle.</span></span>
 </div>
 <div id="cy" role="img" aria-label="Dependency graph"></div>
 </div>
@@ -155,7 +164,7 @@ footer{border-top:1px solid var(--line)}
 <div><dt>Unresolved</dt><dd id="s-unres">-</dd></div>
 <div><dt>Key</dt><dd class="key">
 <span><i></i>package</span><span><i class="sd"></i>stdlib</span><span><i class="un"></i>unresolved</span><span><i class="cy"></i>cycle</span>
-<span><u></u>import</span><span><u class="rf"></u>reference</span><span><u class="al"></u>alias</span><span><u class="cl"></u>feedback</span>
+<span><u></u>import</span><span><u class="rf"></u>reference</span><span><u class="al"></u>alias</span><span><u class="cl"></u>cycle edge</span><span><u class="cd"></u>cycle reference</span>
 </dd></div>
 </dl>
 </footer>
@@ -165,16 +174,17 @@ footer{border-top:1px solid var(--line)}
 <script>
 var DATA = __DATA_JSON__;
 var curLevel = DATA.run_level || "package";
-var cycSet = {}, sccById = {}, byId = {};
+var cycSet = {}, sccById = {}, byId = {}, hidden = {}, selId = null;
+function fitAll() { if (cy.nodes().length) cy.fit(cy.nodes(), 24); }
 function layoutOpts(dir) { return { name: "dagre", rankDir: dir, nodeSep: 14, rankSep: 70, animate: false }; }
 // Pick the rank direction whose bounding box fits the canvas best (tall column vs wide row).
 function runLayout() {
   cy.layout(layoutOpts("LR")).run();
-  var bb = cy.elements().boundingBox(), W = cy.width() || 1, H = cy.height() || 1;
+  var bb = cy.nodes().boundingBox(), W = cy.width() || 1, H = cy.height() || 1;
   if (bb.h <= bb.w * 1.4 || cy.nodes().length > 400) return;
   var lr = Math.min(W / bb.w, H / bb.h);
   cy.layout(layoutOpts("TB")).run();
-  bb = cy.elements().boundingBox();
+  bb = cy.nodes().boundingBox();
   if (Math.min(W / bb.w, H / bb.h) <= lr) cy.layout(layoutOpts("LR")).run();
 }
 function $(id) { return document.getElementById(id); }
@@ -188,22 +198,28 @@ function setLevel(lvl) {
   sccById = g.scc || {};
 }
 setLevel(curLevel);
+// Nearest ancestor that is not hidden, so a hidden package never comes back as a compound parent.
+function liveParent(p) {
+  while (p && hidden[p]) p = byId[p] ? byId[p].parent : null;
+  return p;
+}
 function els(grouped) {
   var g = DATA.levels[curLevel];
   var out = [];
   g.nodes.forEach(function (n) {
     var el = { data: { id: n.id, label: n.label || n.id, kind: n.kind || "" } };
-    if (grouped && curLevel === "package" && n.parent) el.data.parent = n.parent;
+    var lp = liveParent(n.parent);
+    if (grouped && curLevel === "package" && lp) el.data.parent = lp;
     out.push(el);
   });
   if (grouped && curLevel === "package") {
     var seen = {};
     g.nodes.forEach(function (n) {
-      var p = n.parent;
+      var p = liveParent(n.parent);
       while (p) {
         if (!byId[p] && !seen[p]) { seen[p] = 1; out.push({ data: { id: p, label: p.slice(4) } }); }
         var pn = byId[p] || null;
-        p = pn ? pn.parent : null;
+        p = pn ? liveParent(pn.parent) : null;
       }
     });
   }
@@ -213,9 +229,13 @@ function els(grouped) {
   });
   return out;
 }
+// Show the package hierarchy by default when there is one; big models start flat because compound layout is slow.
+var initGroup = curLevel === "package" && DATA.levels["package"].nodes.length <= 300 &&
+  DATA.levels["package"].nodes.some(function (n) { return n.parent; });
+$("grp").checked = initGroup;
 var cy = cytoscape({
   container: $("cy"),
-  elements: els(false),
+  elements: els(initGroup),
   layout: { name: "preset" },
   wheelSensitivity: 0.25,
   style: [
@@ -260,14 +280,16 @@ function markCycles() {
   });
 }
 markCycles();
-runLayout();
-cy.fit(undefined, 24);
+// Lay out once the page has settled so label widths match every later layout.
+function firstLayout() { cy.style().update(); cy.forceRender(); runLayout(); fitAll(); }
+if (document.readyState === "complete") firstLayout();
+else window.addEventListener("load", firstLayout);
 function stats() {
   var g = DATA.levels[curLevel];
   var show = $("ext").checked;
   var keep = {}, nn = 0, ne = 0, scc = {}, ur = 0;
   g.nodes.forEach(function (n) {
-    if (show || n.kind !== "external_stdlib") {
+    if (!hidden[n.id] && (show || n.kind !== "external_stdlib")) {
       keep[n.id] = 1; nn++;
       if (cycSet[n.id]) scc[sccById[n.id]] = 1;
       if (n.kind === "unresolved") ur++;
@@ -283,6 +305,10 @@ function stats() {
   $("s-cycles").className = nc ? "warn" : "";
   $("s-unres").textContent = ur;
   $("tmodel").textContent = DATA.target || "-";
+  var hc = Object.keys(hidden).length;
+  $("restore").disabled = !hc;
+  $("restore").textContent = hc ? "Restore hidden (" + hc + ")" : "Restore hidden";
+  $("hide").disabled = !selId;
 }
 function rebuild() {
   cy.elements().remove();
@@ -291,24 +317,25 @@ function rebuild() {
   var g = DATA.levels[curLevel];
   var keep = {};
   g.nodes.forEach(function (n) {
-    if (show || n.kind !== "external_stdlib") keep[n.id] = 1;
+    if (!hidden[n.id] && (show || n.kind !== "external_stdlib")) keep[n.id] = 1;
   });
   var all = els(grouped).filter(function (el) {
     var d = el.data;
     if (d.source) return keep[d.source] && keep[d.target];
     if (keep[d.id]) return true;
-    return grouped && curLevel === "package" && d.id.indexOf("pkg:") === 0;
+    return grouped && curLevel === "package" && !byId[d.id] && d.id.indexOf("pkg:") === 0;
   });
   cy.add(all);
-  runLayout();
-  cy.fit(undefined, 24);
   markCycles();
+  runLayout();
+  fitAll();
   stats();
 }
 $("ext").addEventListener("change", rebuild);
 $("grp").addEventListener("change", rebuild);
 $("lvl").addEventListener("change", function (ev) {
   setLevel(ev.target.value);
+  selId = null;
   rebuild();
   if (!$("tab2").hidden) buildDSM();
 });
@@ -323,14 +350,48 @@ cy.on("tap", "node", function (ev) {
   });
   cy.nodes().removeClass("focus");
   n.addClass("focus");
+  selId = n.id();
+  $("hide").disabled = false;
 });
 cy.on("tap", function (ev) {
-  if (ev.target === cy) cy.elements().removeClass("dim focus");
+  if (ev.target === cy) { cy.elements().removeClass("dim focus"); selId = null; $("hide").disabled = true; }
+});
+function refresh() {
+  selId = null;
+  rebuild();
+  if (!$("tab2").hidden) buildDSM();
+}
+$("hide").addEventListener("click", function () {
+  if (!selId) return;
+  hidden[selId] = 1;
+  refresh();
+});
+$("restore").addEventListener("click", function () {
+  hidden = {};
+  refresh();
+});
+$("tidy").addEventListener("click", function () {
+  cy.elements().removeClass("dim focus hit");
+  $("q").value = "";
+  selId = null;
+  $("hide").disabled = true;
+  runLayout();
+  fitAll();
+});
+$("png").addEventListener("click", function () {
+  var bb = cy.nodes().boundingBox();
+  var sc = Math.max(0.5, Math.min(2, 6000 / Math.max(bb.w, bb.h, 1)));
+  var a = document.createElement("a");
+  a.href = cy.png({ full: true, scale: sc, bg: "#0b2b47" });
+  a.download = "dependencies-" + curLevel + ".png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 });
 $("q").addEventListener("input", function (ev) {
   var t = ev.target.value.toLowerCase();
   cy.nodes().removeClass("hit");
-  if (!t) { cy.nodes().removeClass("dim"); cy.fit(); return; }
+  if (!t) { cy.nodes().removeClass("dim"); fitAll(); return; }
   var hits = cy.nodes().filter(function (n) {
     return String(n.data("label") || "").toLowerCase().indexOf(t) >= 0;
   });
@@ -347,7 +408,7 @@ function showTab(n) {
 $("tab1btn").addEventListener("click", function () {
   showTab(1);
   cy.resize();
-  cy.fit(undefined, 24);
+  fitAll();
 });
 $("tab2btn").addEventListener("click", function () {
   showTab(2);
@@ -359,7 +420,7 @@ function labelOf(id) {
 }
 function buildDSM() {
   var g = DATA.levels[curLevel];
-  var order = g.dsm_order || [];
+  var order = (g.dsm_order || []).filter(function (id) { return !hidden[id]; });
   var pos = {};
   order.forEach(function (id, k) { pos[id] = k; });
   var mat = {};
@@ -422,7 +483,7 @@ $("dsm").addEventListener("mouseleave", function () { markCol(-1); });
 var rzT;
 window.addEventListener("resize", function () {
   clearTimeout(rzT);
-  rzT = setTimeout(function () { if (!$("tab1").hidden) { cy.resize(); cy.fit(undefined, 24); } }, 150);
+  rzT = setTimeout(function () { if (!$("tab1").hidden) { cy.resize(); fitAll(); } }, 150);
 });
 $("lvl").value = curLevel;
 if (DATA.exclude_stdlib) $("ext").checked = false;
