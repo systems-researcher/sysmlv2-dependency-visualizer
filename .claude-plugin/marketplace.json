@@ -1,0 +1,13 @@
+{
+  "name": "sysmlv2-dependency-visualizer",
+  "owner": {
+    "name": "Systems Researcher"
+  },
+  "plugins": [
+    {
+      "name": "sysmlv2-dependency-visualizer",
+      "source": ".",
+      "description": "Offline SysML v2 dependency analyser and visualiser agent skill for Claude Code, Codex, Gemini CLI, Copilot CLI and Cursor. One command writes a package graph, dependency matrix and cycle report."
+    }
+  ]
+}

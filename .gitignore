@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+dependency-output/
+examples/qsysml-src/
+.superpowers/
+docs/superpowers/
+brainstorms/
+.zcode/
+release-notes.generated.md
+.cursor/

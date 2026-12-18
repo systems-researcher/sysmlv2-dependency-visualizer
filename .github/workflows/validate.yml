@@ -1,0 +1,49 @@
+name: validate
+on: [push, pull_request]
+permissions: read-all
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: required files
+        shell: bash
+        run: |
+          missing=0
+          for f in LICENSE COPYRIGHT NOTICE README.md CHANGELOG.md RELEASE-INFO.txt CITATION.cff SECURITY.md SKILL.md SKILLS.md install.py docs/index.html docs/.nojekyll docs/skill-usage.md .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+            [ -f "$f" ] || { echo "missing: $f"; missing=1; }
+          done
+          exit $missing
+      - name: sentinel scan
+        shell: bash
+        run: |
+          if grep -rIl --exclude-dir=.git --exclude=validate.yml --exclude=check_release.py -e "BEGIN PRIVATE KEY" -e "BEGIN OPENSSH PRIVATE KEY" -e "CONFIDENTIAL" . ; then
+            echo "sentinel found"; exit 1
+          fi
+      - name: skill frontmatter
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          bad = 0
+          for p in [pathlib.Path("SKILL.md"), *pathlib.Path("skills").glob("*/SKILL.md")]:
+              t = p.read_text(encoding="utf-8")
+              m = re.match(r"---\r?\n(.*?)\r?\n---", t, re.S)
+              fm = m.group(1) if m else ""
+              name = re.search(r"^name:\s*(\S+)", fm, re.M)
+              ok = (name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name.group(1))
+                    and re.search(r"^description:\s*\S", fm, re.M)
+                    and "## When to use" in t and "## Prerequisites" in t)
+              if not ok:
+                  print("bad frontmatter or headings:", p); bad = 1
+          sys.exit(bad)
+          PY
+      - name: version consistency
+        shell: bash
+        run: |
+          v=$(sed -n 's/^Version: *//p' RELEASE-INFO.txt)
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "CHANGELOG top entry != $v"; exit 1; }
+          grep -q "\"version\": \"$v\"" .claude-plugin/plugin.json || { echo "plugin.json != $v"; exit 1; }
+          grep -q "\"version\": \"$v\"" gemini-extension.json || { echo "gemini-extension.json != $v"; exit 1; }
+          grep -q "^version: $v" CITATION.cff || { echo "CITATION.cff != $v"; exit 1; }
+# Publish note: pushing workflow files needs the workflow token scope.

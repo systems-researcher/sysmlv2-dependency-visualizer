@@ -1,0 +1,2 @@
+tests/fixtures/refs.sysml -text
+*.sh text eol=lf

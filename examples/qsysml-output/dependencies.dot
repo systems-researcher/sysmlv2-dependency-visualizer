@@ -1,0 +1,259 @@
+digraph dependencies {
+  rankdir=LR;
+  subgraph cluster_0 { label="QSysML_Core_Library/ComplexLinearAlgebra.sysml";
+    "pkg:ComplexLinearAlgebra" [label="ComplexLinearAlgebra", color=red, style=filled, fillcolor="#ffdddd"];
+  }
+  subgraph cluster_1 { label="QSysML_Core_Library/Ontology.sysml";
+    "pkg:Ontology" [label="Ontology", color=red, style=filled, fillcolor="#ffdddd"];
+  }
+  subgraph cluster_2 { label="QSysML_Core_Library/Operations.sysml";
+    "pkg:Operations" [label="Operations"];
+  }
+  subgraph cluster_3 { label="QSysML_Core_Library/Operators.sysml";
+    "pkg:Operators" [label="Operators"];
+  }
+  subgraph cluster_4 { label="QSysML_Core_Library/QMetadata.sysml";
+    "pkg:QMetadata" [label="QMetadata"];
+  }
+  subgraph cluster_5 { label="QSysML_Core_Library/QStates.sysml";
+    "pkg:QStates" [label="QStates"];
+  }
+  subgraph cluster_6 { label="QSysML_Core_Library/Utility.sysml";
+    "pkg:Utility" [label="Utility", color=red, style=filled, fillcolor="#ffdddd"];
+  }
+  subgraph cluster_7 { label="QSysML_QC_Library/QuantumComputingBase.sysml";
+    "pkg:QuantumComputingBase" [label="QuantumComputingBase"];
+  }
+  subgraph cluster_8 { label="QSysML_QComm_Library/Enumerations.sysml";
+    "pkg:Enumerations" [label="Enumerations"];
+  }
+  subgraph cluster_9 { label="QSysML_QComm_Library/Extensions.sysml";
+    "pkg:Extensions" [label="Extensions"];
+  }
+  subgraph cluster_10 { label="QSysML_QComm_Library/FunctionalElements.sysml";
+    "pkg:FunctionalElements" [label="FunctionalElements"];
+  }
+  subgraph cluster_11 { label="QSysML_QComm_Library/LinksAndPorts.sysml";
+    "pkg:LinksAndPorts" [label="LinksAndPorts", color=red, style=filled, fillcolor="#ffdddd"];
+  }
+  subgraph cluster_12 { label="QSysML_QComm_Library/LogicalEntities.sysml";
+    "pkg:LogicalEntities" [label="LogicalEntities", color=red, style=filled, fillcolor="#ffdddd"];
+  }
+  subgraph cluster_13 { label="QSysML_QComm_Library/Modelling.sysml";
+    "pkg:Modelling" [label="Modelling"];
+    "pkg:Modelling::LogicalqkdNetwork" [label="LogicalqkdNetwork"];
+    "pkg:Modelling::LogicalqkdNetwork::QKDNcontrolLayer" [label="QKDNcontrolLayer"];
+    "pkg:Modelling::LogicalqkdNetwork::QKDNmanagementLayer" [label="QKDNmanagementLayer"];
+    "pkg:Modelling::LogicalqkdNetwork::keyManagementLayer" [label="keyManagementLayer"];
+    "pkg:Modelling::LogicalqkdNetwork::quantumLayer" [label="quantumLayer"];
+    "pkg:Modelling::PhysicalqkdNetwork" [label="PhysicalqkdNetwork"];
+  }
+  subgraph cluster_14 { label="QSysML_QComm_Library/OperationalStates.sysml";
+    "pkg:OperationalStates" [label="OperationalStates"];
+  }
+  subgraph cluster_15 { label="QSysML_QComm_Library/Parameters.sysml";
+    "pkg:Parameters" [label="Parameters"];
+  }
+  subgraph cluster_16 { label="QSysML_QComm_Library/QKDNetwork.sysml";
+    "pkg:QKDNetwork" [label="QKDNetwork"];
+  }
+  subgraph cluster_17 { label="QSysML_QComm_Library/SignalsAndData.sysml";
+    "pkg:SignalsAndData" [label="SignalsAndData"];
+  }
+  subgraph cluster_18 { label="QSysML_QComm_Library/quantumViews.sysml";
+    "pkg:quantumViews" [label="quantumViews"];
+  }
+  subgraph cluster_19 { label="Use_Case_QC/CommonInstruments.sysml";
+    "pkg:CommonInstruments" [label="CommonInstruments"];
+  }
+  subgraph cluster_20 { label="Use_Case_QC/ConventionalClassicalInterface.sysml";
+    "pkg:ConventionalClassicalInterface" [label="ConventionalClassicalInterface"];
+  }
+  subgraph cluster_21 { label="Use_Case_QC/DirectCapacitiveCoupling.sysml";
+    "pkg:DirectCapacitiveCoupling" [label="DirectCapacitiveCoupling"];
+  }
+  subgraph cluster_22 { label="Use_Case_QC/QuantumComputing.sysml";
+    "pkg:QuantumComputing" [label="QuantumComputing"];
+    "pkg:QuantumComputing::actions" [label="actions"];
+    "pkg:QuantumComputing::logicalLayerDefinitions" [label="logicalLayerDefinitions"];
+    "pkg:QuantumComputing::physicalLayerDefinitions" [label="physicalLayerDefinitions"];
+    "pkg:QuantumComputing::quantumOperationDefinitions" [label="quantumOperationDefinitions"];
+  }
+  subgraph cluster_23 { label="Use_Case_QC/SuperconductingCommon.sysml";
+    "pkg:SuperconductingCommon" [label="SuperconductingCommon"];
+  }
+  subgraph cluster_24 { label="Use_Case_QC/SuperconductiveQubit.sysml";
+    "pkg:SuperconductiveQubit" [label="SuperconductiveQubit"];
+  }
+  subgraph cluster_25 { label="Use_Case_QC/TransmonGateOperations.sysml";
+    "pkg:TransmonGateOperations" [label="TransmonGateOperations"];
+  }
+  subgraph cluster_26 { label="Use_Case_QC/Transmon.sysml";
+    "pkg:Transmon" [label="Transmon"];
+  }
+  subgraph cluster_27 { label="Use_Case_QC/example.sysml";
+    "pkg:Example" [label="Example"];
+  }
+  subgraph cluster_28 { label="Use_Case_QComm/BB84_Protocol.sysml";
+    "pkg:BB84_Protocol" [label="BB84_Protocol"];
+  }
+  subgraph cluster_29 { label="Use_Case_QComm/E91_Protocol.sysml";
+    "pkg:E91_Protocol" [label="E91_Protocol"];
+  }
+  subgraph cluster_30 { label="Use_Case_QComm/General.sysml";
+    "pkg:QSysML" [label="QSysML"];
+    "pkg:QSysML::BlackBox" [label="BlackBox"];
+    "pkg:QSysML::CatBox" [label="CatBox"];
+    "pkg:QSysML::ClassicalCore" [label="ClassicalCore"];
+    "pkg:QSysML::QComms" [label="QComms"];
+    "pkg:QSysML::QuantumCore" [label="QuantumCore"];
+    "pkg:QSysML::WhitekBox" [label="WhitekBox"];
+  }
+  subgraph cluster_31 { label="Use_Case_QComm/Logical_BB84.sysml";
+    "pkg:Logical_BB84" [label="Logical_BB84"];
+  }
+  subgraph cluster_32 { label="Use_Case_QComm/Overview.sysml";
+    "pkg:Overview" [label="Overview"];
+  }
+  subgraph cluster_33 { label="Use_Case_QComm/QKD_BB84_Physical_Experiment.sysml";
+    "pkg:QKD_BB84_Physical_Experiment" [label="QKD_BB84_Physical_Experiment"];
+  }
+  subgraph cluster_34 { label="Use_Case_QComm/QKD_Kit.sysml";
+    "pkg:QKD_Kit" [label="QKD_Kit"];
+  }
+  "ext:Actions" [label="Actions"];
+  "ext:CollectionFunctions" [label="CollectionFunctions"];
+  "ext:ComplexFunctions" [label="ComplexFunctions"];
+  "ext:ControlFunctions" [label="ControlFunctions"];
+  "ext:ISQ" [label="ISQ"];
+  "ext:IntegerFunctions" [label="IntegerFunctions"];
+  "ext:Metaobjects" [label="Metaobjects"];
+  "ext:ModelingMetadata" [label="ModelingMetadata"];
+  "ext:RealFunctions" [label="RealFunctions"];
+  "ext:SI" [label="SI"];
+  "ext:ScalarValues" [label="ScalarValues"];
+  "ext:SequenceFunctions" [label="SequenceFunctions"];
+  "ext:SysML" [label="SysML"];
+  "ext:TrigFunctions" [label="TrigFunctions"];
+  "ext:VectorValues" [label="VectorValues"];
+  "ext:Views" [label="Views"];
+  "pkg:<unpackaged>" [label="<unpackaged>"];
+  "unresolved:ComplexLinearAlgebraFunctions" [label="ComplexLinearAlgebraFunctions"];
+  "unresolved:DS_Views" [label="DS_Views"];
+  "unresolved:QuantumOperatorsCollection" [label="QuantumOperatorsCollection"];
+  "unresolved:QuantumStatesCollection" [label="QuantumStatesCollection"];
+  "unresolved:QuantumSystemsBase" [label="QuantumSystemsBase"];
+  "pkg:<unpackaged>" -> "pkg:Modelling::LogicalqkdNetwork";
+  "pkg:<unpackaged>" -> "unresolved:DS_Views";
+  "pkg:BB84_Protocol" -> "pkg:QSysML";
+  "pkg:CommonInstruments" -> "ext:ISQ";
+  "pkg:CommonInstruments" -> "ext:SI";
+  "pkg:CommonInstruments" -> "pkg:QuantumComputing::physicalLayerDefinitions";
+  "pkg:ComplexLinearAlgebra" -> "ext:ControlFunctions";
+  "pkg:ComplexLinearAlgebra" -> "ext:ScalarValues";
+  "pkg:ComplexLinearAlgebra" -> "ext:SequenceFunctions";
+  "pkg:ComplexLinearAlgebra" -> "ext:VectorValues";
+  "pkg:ComplexLinearAlgebra" -> "pkg:Ontology";
+  "pkg:ComplexLinearAlgebra" -> "pkg:Utility";
+  "pkg:ConventionalClassicalInterface" -> "ext:ISQ";
+  "pkg:ConventionalClassicalInterface" -> "ext:SI";
+  "pkg:ConventionalClassicalInterface" -> "pkg:CommonInstruments";
+  "pkg:ConventionalClassicalInterface" -> "pkg:QuantumComputing::physicalLayerDefinitions";
+  "pkg:ConventionalClassicalInterface" -> "pkg:SuperconductingCommon";
+  "pkg:DirectCapacitiveCoupling" -> "ext:ISQ";
+  "pkg:DirectCapacitiveCoupling" -> "ext:SI";
+  "pkg:DirectCapacitiveCoupling" -> "pkg:SuperconductiveQubit";
+  "pkg:E91_Protocol" -> "pkg:QSysML";
+  "pkg:Example" -> "ext:ComplexFunctions";
+  "pkg:Example" -> "ext:RealFunctions";
+  "pkg:Example" -> "ext:ScalarValues";
+  "pkg:Example" -> "ext:TrigFunctions";
+  "pkg:Example" -> "unresolved:ComplexLinearAlgebraFunctions";
+  "pkg:Example" -> "unresolved:QuantumOperatorsCollection";
+  "pkg:Example" -> "unresolved:QuantumStatesCollection";
+  "pkg:Example" -> "unresolved:QuantumSystemsBase";
+  "pkg:Extensions" -> "ext:ModelingMetadata";
+  "pkg:Extensions" -> "ext:ScalarValues";
+  "pkg:Extensions" -> "ext:SysML";
+  "pkg:FunctionalElements" -> "ext:SequenceFunctions";
+  "pkg:FunctionalElements" -> "pkg:SignalsAndData";
+  "pkg:LinksAndPorts" -> "pkg:LogicalEntities";
+  "pkg:LinksAndPorts" -> "pkg:SignalsAndData";
+  "pkg:LogicalEntities" -> "pkg:FunctionalElements";
+  "pkg:LogicalEntities" -> "pkg:LinksAndPorts";
+  "pkg:Logical_BB84" -> "pkg:QSysML";
+  "pkg:Modelling::LogicalqkdNetwork" -> "pkg:LinksAndPorts";
+  "pkg:Modelling::LogicalqkdNetwork" -> "pkg:LogicalEntities";
+  "pkg:Ontology" -> "ext:ControlFunctions";
+  "pkg:Ontology" -> "ext:ScalarValues";
+  "pkg:Ontology" -> "ext:SequenceFunctions";
+  "pkg:Ontology" -> "pkg:ComplexLinearAlgebra";
+  "pkg:Ontology" -> "pkg:Utility";
+  "pkg:Operations" -> "ext:ControlFunctions";
+  "pkg:Operations" -> "ext:IntegerFunctions";
+  "pkg:Operations" -> "ext:ScalarValues";
+  "pkg:Operations" -> "ext:SequenceFunctions";
+  "pkg:Operations" -> "pkg:ComplexLinearAlgebra";
+  "pkg:Operations" -> "pkg:Ontology";
+  "pkg:Operations" -> "pkg:Operators";
+  "pkg:Operations" -> "pkg:Utility";
+  "pkg:Operators" -> "ext:ComplexFunctions";
+  "pkg:Operators" -> "ext:RealFunctions";
+  "pkg:Operators" -> "ext:ScalarValues";
+  "pkg:Operators" -> "ext:TrigFunctions";
+  "pkg:Operators" -> "pkg:ComplexLinearAlgebra";
+  "pkg:Operators" -> "pkg:Utility";
+  "pkg:Overview" -> "unresolved:DS_Views";
+  "pkg:QKDNetwork" -> "pkg:FunctionalElements";
+  "pkg:QKDNetwork" -> "pkg:LinksAndPorts";
+  "pkg:QKDNetwork" -> "pkg:LogicalEntities";
+  "pkg:QKD_BB84_Physical_Experiment" -> "ext:Actions";
+  "pkg:QKD_BB84_Physical_Experiment" -> "ext:ScalarValues";
+  "pkg:QKD_BB84_Physical_Experiment" -> "pkg:QSysML";
+  "pkg:QKD_BB84_Physical_Experiment" -> "pkg:QSysML::BlackBox";
+  "pkg:QKD_Kit" -> "pkg:QSysML";
+  "pkg:QKD_Kit" -> "unresolved:DS_Views";
+  "pkg:QMetadata" -> "ext:Metaobjects";
+  "pkg:QMetadata" -> "ext:SysML";
+  "pkg:QMetadata" -> "pkg:Utility";
+  "pkg:QStates" -> "ext:ComplexFunctions";
+  "pkg:QStates" -> "ext:RealFunctions";
+  "pkg:QStates" -> "pkg:ComplexLinearAlgebra";
+  "pkg:QStates" -> "pkg:Ontology";
+  "pkg:QStates" -> "pkg:Utility";
+  "pkg:QSysML" -> "ext:ISQ";
+  "pkg:QSysML" -> "ext:SI";
+  "pkg:QSysML" -> "ext:ScalarValues";
+  "pkg:QSysML" -> "ext:SysML";
+  "pkg:QSysML" -> "ext:VectorValues";
+  "pkg:QSysML::BlackBox" -> "unresolved:DS_Views";
+  "pkg:QSysML::CatBox" -> "unresolved:DS_Views";
+  "pkg:QSysML::WhitekBox" -> "unresolved:DS_Views";
+  "pkg:QuantumComputing" -> "ext:CollectionFunctions";
+  "pkg:QuantumComputing" -> "ext:ScalarValues";
+  "pkg:QuantumComputing::quantumOperationDefinitions" -> "pkg:QuantumComputing::physicalLayerDefinitions";
+  "pkg:QuantumComputing::quantumOperationDefinitions" -> "unresolved:ComplexLinearAlgebraFunctions";
+  "pkg:QuantumComputing::quantumOperationDefinitions" -> "unresolved:QuantumSystemsBase";
+  "pkg:SignalsAndData" -> "pkg:Enumerations";
+  "pkg:SignalsAndData" -> "pkg:Parameters";
+  "pkg:SuperconductingCommon" -> "ext:ISQ";
+  "pkg:SuperconductingCommon" -> "ext:SI";
+  "pkg:SuperconductingCommon" -> "pkg:CommonInstruments";
+  "pkg:SuperconductingCommon" -> "pkg:QuantumComputing::physicalLayerDefinitions";
+  "pkg:SuperconductiveQubit" -> "ext:ISQ";
+  "pkg:SuperconductiveQubit" -> "ext:SI";
+  "pkg:Transmon" -> "ext:ISQ";
+  "pkg:Transmon" -> "ext:SI";
+  "pkg:Transmon" -> "pkg:SuperconductiveQubit";
+  "pkg:TransmonGateOperations" -> "ext:ScalarValues";
+  "pkg:TransmonGateOperations" -> "ext:TrigFunctions";
+  "pkg:TransmonGateOperations" -> "pkg:QuantumComputing::quantumOperationDefinitions";
+  "pkg:TransmonGateOperations" -> "unresolved:QuantumSystemsBase";
+  "pkg:Utility" -> "ext:IntegerFunctions";
+  "pkg:Utility" -> "ext:ScalarValues";
+  "pkg:Utility" -> "ext:SequenceFunctions";
+  "pkg:Utility" -> "pkg:ComplexLinearAlgebra";
+  "pkg:Utility" -> "pkg:Ontology";
+  "pkg:quantumViews" -> "ext:Views";
+  "pkg:quantumViews" -> "unresolved:DS_Views";
+}

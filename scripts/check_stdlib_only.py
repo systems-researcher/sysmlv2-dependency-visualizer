@@ -1,0 +1,38 @@
+# Copyright (c) 2026 Systems Researcher. See LICENSE.
+# SPDX-License-Identifier: MIT
+"""Fail if shipped code imports anything outside the stdlib. Stdlib only."""
+
+import ast
+import glob
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TARGETS = sorted(glob.glob(os.path.join(ROOT, "scripts", "*.py"))
+                 + glob.glob(os.path.join(ROOT, "tests", "*.py")))
+
+
+def main():
+    allowed = set(sys.stdlib_module_names) | {"render", "analyze_deps"}
+    bad = []
+    for path in TARGETS:
+        with open(path, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read(), path)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    if a.name.split(".")[0] not in allowed:
+                        bad.append("%s: %s" % (path, a.name))
+            elif isinstance(node, ast.ImportFrom):
+                if node.module and node.module.split(".")[0] not in allowed:
+                    bad.append("%s: %s" % (path, node.module))
+    if bad:
+        for b in bad:
+            print("non-stdlib import: " + b)
+        return 1
+    print("stdlib-only ok: %d files" % len(TARGETS))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

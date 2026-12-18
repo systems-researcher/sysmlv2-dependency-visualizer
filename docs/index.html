@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>SysML v2 dependency visualizer: offline graph and cycles</title>
+<meta name="description" content="One command turns a folder of SysML v2 files into a package graph, a dependency matrix, and cycle report. Python standard library only, fully offline.">
+<link rel="canonical" href="https://systems-researcher.github.io/sysmlv2-dependency-visualizer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SysML v2 dependency visualizer: offline graph and cycles">
+<meta property="og:description" content="Offline dependency graph, matrix and cycle report for any SysML v2 model. One command, no install.">
+<meta property="og:url" content="https://systems-researcher.github.io/sysmlv2-dependency-visualizer/">
+<meta property="og:image" content="https://systems-researcher.github.io/sysmlv2-dependency-visualizer/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SysML v2 dependency visualizer: offline graph and cycles">
+<meta name="twitter:image" content="https://systems-researcher.github.io/sysmlv2-dependency-visualizer/assets/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SysML v2 dependency visualizer","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux, macOS","softwareVersion":"1.0.0","license":"https://opensource.org/license/mit","url":"https://systems-researcher.github.io/sysmlv2-dependency-visualizer/","codeRepository":"https://github.com/systems-researcher/sysmlv2-dependency-visualizer","description":"Offline dependency graph, matrix and cycle report for any SysML v2 model."}
+</script>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/sr-site.css">
+<script src="assets/sr-zoom.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <a class="brand" href="https://github.com/systems-researcher">
+      <img src="assets/sr-emblem.svg" alt="" width="40" height="40">
+      <span class="brand-name">Systems Researcher</span>
+    </a>
+    <p class="site-title"><a href="index.html">SysML v2 dependency visualizer</a></p>
+    <nav class="site-nav" aria-label="Page sections">
+      <ul>
+        <li><a href="#answer">What it does</a></li>
+        <li><a href="#agents">Agents</a></li>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#usage">Usage</a></li>
+        <li><a href="#outputs">Outputs</a></li>
+        <li><a href="#bounds">Limits</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="sheet">
+
+  <header class="opening">
+    <h1>Which SysML v2 packages depend on which, and where do the loops hide?</h1>
+    <p class="lede">Point one command at any folder of <code>.sysml</code> and <code>.kerml</code> files. It writes a package graph, a dependency structure matrix, Mermaid and Graphviz text, and a JSON record, all offline. Nothing is installed and nothing leaves the machine.</p>
+    <aside class="side record" aria-labelledby="h-record">
+      <p class="record-t" id="h-record">The record</p>
+      <dl>
+        <dt>Runtime</dt><dd>Python 3, standard library only</dd>
+        <dt>Network</dt><dd>None at run or view time</dd>
+        <dt>Input</dt><dd>Any SysML v2 model or file set</dd>
+        <dt>Sample run</dt><dd>QSysML: 35 files, 51 packages, 113 edges, 2 cycles</dd>
+        <dt>Licence</dt><dd>MIT</dd>
+        <dt>Of record</dt><dd><a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/blob/main/SKILL.md">SKILL.md</a></dd>
+      </dl>
+      <p class="record-caveat" id="caveat"><span class="side-k">&dagger; Standing caveat</span>A regex lexer reads the files. It is not a full SysML v2 grammar parser, so name resolution works at package level only.</p>
+    </aside>
+    <p>It ships as an agent skill and as a plain script. Either way the entry point is one file, <code>scripts/analyze_deps.py</code>.</p>
+  </header>
+
+  <section class="sec" id="answer" aria-labelledby="h-answer">
+    <h2 id="h-answer"><a class="sec-n" href="#answer">&sect; 1</a> What it does</h2>
+
+    <aside class="side">
+      <span class="side-k">Cycle</span>
+      A set of packages that import each other, directly or through others. Found with Tarjan strongly connected components.
+    </aside>
+    <p>The tool reads <code>package</code> and <code>library package</code> declarations, every <code>import</code> form including <code>::*</code> and <code>::**</code>, and qualified references such as <code>:&gt;</code> and <code>:&gt;&gt;</code>. It counts fan-in and fan-out, lists unresolved and standard-library targets, and flags <span class="annot">every dependency cycle</span> at package and file level.</p>
+
+    <aside class="side">
+      <span class="side-k">DSM</span>
+      Dependency structure matrix. Each row depends on its column. Suppliers sort first, so a mark above the diagonal is feedback inside one cycle.
+    </aside>
+    <p>The dashboard has two views. The graph tab pans, zooms, searches, groups packages by parent and highlights upstream and downstream from any node. The matrix tab orders packages so ordinary dependencies sit below the diagonal and cycle feedback stands out in red.</p>
+  </section>
+
+  <section class="sec" id="agents" aria-labelledby="h-agents">
+    <h2 id="h-agents"><a class="sec-n" href="#agents">&sect; 2</a> Works with</h2>
+    <p>The skill is a plain <code>SKILL.md</code> folder, so most agents read it unchanged. <code>install.py</code> places it where each agent looks.</p>
+    <div class="scroll-x"><table class="data">
+      <thead><tr><th scope="col">Agent</th><th scope="col">Command</th><th scope="col">Form</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Claude Code</th><td><code>python install.py</code></td><td>Native skill folder, or plugin marketplace</td></tr>
+        <tr><th scope="row">OpenAI Codex CLI</th><td><code>--agent codex</code></td><td>Native skill folder</td></tr>
+        <tr><th scope="row">GitHub Copilot CLI</th><td><code>--agent copilot</code></td><td>Native skill folder</td></tr>
+        <tr><th scope="row">OpenClaw</th><td><code>--agent openclaw</code></td><td>Native skill folder</td></tr>
+        <tr><th scope="row">Gemini CLI</th><td><code>--agent gemini</code></td><td>Generated extension</td></tr>
+        <tr><th scope="row">Cursor</th><td><code>--agent cursor</code></td><td>Project rule</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="sec" id="install" aria-labelledby="h-install">
+    <h2 id="h-install"><a class="sec-n" href="#install">&sect; 3</a> Install</h2>
+    <p>The script needs no install. To use it as an agent skill, clone the repository and run the installer.</p>
+<pre class="cite"><code>git clone https://github.com/systems-researcher/sysmlv2-dependency-visualizer.git
+cd sysmlv2-dependency-visualizer
+python install.py</code></pre>
+    <p>Add <code>--dry-run</code> to preview the target. In Claude Code you can also run <code>/plugin marketplace add systems-researcher/sysmlv2-dependency-visualizer</code>. Prefer to hand the job to your agent? The repository README has a paste-in prompt that does the whole install.</p>
+    <p>On Windows use <code>python</code> or <code>py -3</code>. On Linux and macOS use <code>python3</code>.</p>
+  </section>
+
+  <section class="sec" id="usage" aria-labelledby="h-usage">
+    <h2 id="h-usage"><a class="sec-n" href="#usage">&sect; 4</a> Usage</h2>
+
+    <aside class="side">
+      <span class="side-k">Output folder</span>
+      Must sit outside the scanned tree. A run that points inside exits 2 and writes nothing.
+    </aside>
+    <p>After installing, ask your agent: <em>Map the dependencies in my model folder and tell me about cycles.</em> Or run the one command yourself:</p>
+<pre class="cite"><code>python scripts/analyze_deps.py &lt;model_dir&gt; --out &lt;output_dir&gt; --open</code></pre>
+
+    <div class="scroll-x"><table class="data">
+      <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Effect</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>--out DIR</code></th><td>dependency-output</td><td>Where the files go. A failed run keeps earlier outputs.</td></tr>
+        <tr><th scope="row"><code>--level</code></th><td>package</td><td><code>file</code> or <code>package</code> granularity for the rendered graphs.</td></tr>
+        <tr><th scope="row"><code>--exclude-stdlib</code></th><td>off</td><td>Drop standard-library nodes from every output.</td></tr>
+        <tr><th scope="row"><code>--format</code></th><td>all</td><td><code>all</code>, <code>mermaid</code>, <code>html</code> or <code>dot</code>.</td></tr>
+        <tr><th scope="row"><code>--open</code></th><td>off</td><td>Open the dashboard in the default browser when done.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Task walk-throughs and recovery steps are in the <a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/blob/main/docs/skill-usage.md">usage guide</a>.</p>
+  </section>
+
+  <section class="sec" id="outputs" aria-labelledby="h-outputs">
+    <h2 id="h-outputs"><a class="sec-n" href="#outputs">&sect; 5</a> Outputs</h2>
+    <p>Five files land in the output folder. <code>dependencies.json</code> holds the full record, and the rest render from it.</p>
+
+    <figure class="plate" aria-labelledby="fig1-title">
+      <div class="plate-body">
+        <p class="plate-title" id="fig1-title">Graph tab, QSysML package level</p>
+        <img src="assets/shot-graph.png" alt="Dependency graph on a blueprint grid. Red nodes mark a package cycle." width="1440" height="900">
+      </div>
+      <figcaption><span class="fig-n">Figure 1</span>The graph holds 73 nodes and 113 edges. Red marks the two package cycles. Dashed outlines are standard-library packages.</figcaption>
+    </figure>
+
+    <figure class="plate" aria-labelledby="fig2-title">
+      <div class="plate-body">
+        <p class="plate-title" id="fig2-title">Matrix tab, same model</p>
+        <img src="assets/shot-dsm.png" alt="Dependency matrix. Red squares above the diagonal mark feedback inside a cycle." width="1440" height="900">
+      </div>
+      <figcaption><span class="fig-n">Figure 2</span>Four red marks sit above the diagonal, all inside the two cycles. Every other dependency falls below it.</figcaption>
+    </figure>
+
+    <ul class="sources">
+      <li><span><code>dependencies.json</code></span><span>Nodes, edges, cycles, unresolved targets, metrics</span></li>
+      <li><span><code>dependencies.html</code></span><span>Single-file dashboard, graph and matrix, works from <code>file://</code></span></li>
+      <li><span><code>dependencies.mmd</code> and <code>.md</code></span><span>Mermaid graph with metrics table</span></li>
+      <li><span><code>dependencies.dot</code></span><span>Graphviz digraph, packages grouped in clusters</span></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="bounds" aria-labelledby="h-bounds">
+    <h2 id="h-bounds"><a class="sec-n" href="#bounds">&sect; 6</a> What this does not show</h2>
+    <ul class="bounds">
+      <li><b>No full name resolution.</b> <span>Matching is by package. Features and nested element names are not resolved.</span></li>
+      <li><b>No filter evaluation.</b> <span>Imports with <code>filter</code> clauses are recorded with a warning. The filter itself is not evaluated.</span></li>
+      <li><b>A top-level package declared in several files resolves as unresolved.</b> <span>Cycles through it go unreported, a known limit on large libraries.</span></li>
+      <li><b>Large Mermaid diagrams.</b> <span>Renderers stop near 500 edges. Use the HTML or DOT output for big trees.</span></li>
+    </ul>
+  </section>
+
+  <section class="sec" id="cite" aria-labelledby="h-cite">
+    <h2 id="h-cite"><a class="sec-n" href="#cite">&sect; 7</a> Source and licence</h2>
+    <ul class="sources">
+      <li><a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer">Repository</a><span>Code, tests and the sample run</span></li>
+      <li><a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/blob/main/docs/skill-usage.md">Usage guide</a><span>Invocation, workflows and failure recovery</span></li>
+      <li><a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/blob/main/SKILL.md">SKILL.md</a><span>Triggers, flags, outputs and troubleshooting</span></li>
+      <li><a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/blob/main/LICENSE">LICENSE</a><span>MIT</span></li>
+      <li><a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues/new?title=Licence+enquiry">Licence enquiry</a><span>Ask about licensing or request different terms</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="colophon">
+  <div class="colophon-in">
+    <a class="brand" href="https://github.com/systems-researcher">
+      <img src="assets/sr-emblem.svg" alt="" width="32" height="32">
+      <span class="brand-name">Systems Researcher</span>
+    </a>
+    <div>
+      <p class="colophon-k">&copy; 2026 Systems Researcher</p>
+      <p>Code and prose MIT. <a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues/new?title=Licence+enquiry">Licence enquiry</a></p>
+    </div>
+    <div>
+      <p><a href="https://github.com/systems-researcher/sysmlv2-dependency-visualizer/">Repository</a></p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
+

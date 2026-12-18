@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SysML v2 dependencies</title>
+<style>
+:root{
+  --sheet:#0f3556;--panel:#0b2b47;--panel2:#0d3050;
+  --line:#7fb2d9;--line-faint:rgba(127,178,217,.2);--line-grid:rgba(127,178,217,.07);
+  --chalk:#eaf3fa;--muted:#8fb4d0;--node:#1b4d7a;--node-edge:#9cc9ea;
+  --redline:#ff6f4c;--marker:#f3de8a;
+  --display:"Bahnschrift","DIN Alternate","Franklin Gothic Medium","Arial Narrow",system-ui,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--sheet)}
+body{margin:0;padding:18px;min-height:100vh;color:var(--chalk);font:13px/1.45 var(--mono);
+  background-color:var(--sheet);
+  background-image:linear-gradient(var(--line-grid) 1px,transparent 1px),linear-gradient(90deg,var(--line-grid) 1px,transparent 1px);
+  background-size:24px 24px}
+.sheet{position:relative;display:flex;flex-direction:column;height:max(660px,calc(100vh - 36px));
+  border:1px solid var(--line);background:rgba(15,53,86,.86);
+  box-shadow:0 0 0 5px var(--sheet),0 0 0 6px var(--line-faint);
+  animation:rise .45s ease-out both}
+.sheet::before{content:"";position:absolute;inset:-12px;pointer-events:none;
+  background:
+   linear-gradient(var(--line),var(--line)) 0 0/16px 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 0/1px 16px no-repeat,
+   linear-gradient(var(--line),var(--line)) 100% 0/16px 1px no-repeat,linear-gradient(var(--line),var(--line)) 100% 0/1px 16px no-repeat,
+   linear-gradient(var(--line),var(--line)) 0 100%/16px 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/1px 16px no-repeat,
+   linear-gradient(var(--line),var(--line)) 100% 100%/16px 1px no-repeat,linear-gradient(var(--line),var(--line)) 100% 100%/1px 16px no-repeat}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}*{transition:none!important}}
+
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;
+  padding:14px 18px 0;border-bottom:1px solid var(--line)}
+.ttl{padding-bottom:10px}
+h1{margin:0;font:600 22px/1.1 var(--display);letter-spacing:.14em;text-transform:uppercase}
+.sub{margin-top:4px;color:var(--muted);font-size:12px}
+.sub b{color:var(--chalk);font-weight:600}
+#tabs{display:flex;gap:2px;align-items:flex-end;margin-bottom:-1px}
+#tabs button{font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  background:transparent;border:1px solid var(--line-faint);border-bottom:0;padding:8px 16px;cursor:pointer}
+#tabs button:hover{color:var(--chalk);border-color:var(--line)}
+#tabs button[aria-selected="true"]{color:var(--chalk);background:var(--panel);border-color:var(--line);
+  box-shadow:inset 0 2px 0 var(--marker)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--marker);outline-offset:2px}
+
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:10px 18px;
+  border-bottom:1px solid var(--line-faint);background:var(--panel2)}
+.ctl label{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:12px;
+  text-transform:uppercase;letter-spacing:.08em}
+.ctl input[type=checkbox]{accent-color:var(--marker);width:14px;height:14px;margin:0}
+select,input[type=search]{font:13px var(--mono);color:var(--chalk);background:var(--panel);
+  border:1px solid var(--line);border-radius:0;padding:5px 8px}
+input[type=search]{min-width:200px}
+input[type=search]::placeholder{color:var(--muted)}
+.hint{color:var(--muted);font-size:12px;margin-left:auto;max-width:60ch}
+.cyc{color:var(--redline);font-weight:600}
+
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+#tab1,#tab2{flex:1;display:flex;flex-direction:column;min-height:0}
+#cy{flex:1 1 0;min-height:0;background-color:var(--panel);
+  background-image:linear-gradient(var(--line-grid) 1px,transparent 1px),linear-gradient(90deg,var(--line-grid) 1px,transparent 1px),
+   linear-gradient(rgba(127,178,217,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(127,178,217,.12) 1px,transparent 1px);
+  background-size:20px 20px,20px 20px,100px 100px,100px 100px}
+
+.dsm-wrap{flex:1 1 0;overflow:auto;min-height:0;background:var(--panel);padding:10px}
+#dsm{border-collapse:separate;border-spacing:0;font-size:10px}
+#dsm th,#dsm td{width:20px;height:20px;padding:0;text-align:center;border-right:1px solid var(--line-grid);border-bottom:1px solid var(--line-grid)}
+#dsm th{background:var(--panel);color:var(--muted);font-weight:400;position:sticky;z-index:1}
+#dsm th.col{top:0;writing-mode:vertical-rl;height:auto;max-height:170px;min-width:20px;padding:6px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dsm tr>th:first-child{left:0;width:auto;max-width:240px;padding:0 10px 0 4px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+#dsm th.col:first-child{z-index:3}
+#dsm td.hit{background:var(--node-edge);color:var(--sheet);font-weight:700}
+#dsm td.backward{background:var(--redline);color:var(--sheet);font-weight:700}
+#dsm td.diag{background:repeating-linear-gradient(135deg,var(--line-faint) 0 2px,transparent 2px 5px)}
+#dsm tr:hover>th{color:var(--chalk)}
+#dsm tr:hover>td:not(.hit):not(.backward){background-color:rgba(243,222,138,.08)}
+#dsm td.xc:not(.hit):not(.backward){background-color:rgba(243,222,138,.08)}
+#dsm th.xc{color:var(--marker)}
+#dsm td.hit:hover,#dsm td.backward:hover{outline:2px solid var(--marker);outline-offset:-2px}
+
+footer{border-top:1px solid var(--line)}
+.tb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,2.2fr);margin:0}
+.tb>div{padding:8px 14px 10px;border-right:1px solid var(--line-faint);min-width:0}
+.tb>div:last-child{border-right:0}
+.tb dt{margin:0;color:var(--muted);font:600 10px var(--display);letter-spacing:.16em;text-transform:uppercase}
+.tb dd{margin:2px 0 0;font:600 18px/1.2 var(--display);letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb dd.warn{color:var(--redline)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:5px;color:var(--muted);font:400 11px var(--mono)}
+.tb dd.key{white-space:normal;font:400 11px var(--mono);letter-spacing:0}
+.key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.key i{display:inline-block;width:18px;height:10px;border:1px solid var(--node-edge);background:var(--node)}
+.key i.sd{background:transparent;border-style:dashed;border-color:var(--muted)}
+.key i.un{background:transparent;border-style:dotted;border-color:var(--marker)}
+.key i.cy{border:2px solid var(--redline);background:#4a2a2e}
+.key u{display:inline-block;width:22px;border-top:2px solid var(--line);text-decoration:none}
+.key u.rf{border-top-style:dashed}
+.key u.al{border-top-style:dotted}
+.key u.cl{border-top-color:var(--redline)}
+@media (max-width:900px){
+  body{padding:10px}
+  .sheet{height:auto;min-height:calc(100vh - 20px)}
+  #tab1,#tab2{flex:none}
+  .dsm-wrap{flex:none;max-height:70vh}
+  .tb{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tb>div{border-bottom:1px solid var(--line-faint)}
+  .tb>div:last-child{grid-column:1/-1;border-bottom:0}
+  .hint{margin-left:0}
+  #cy{flex:none;height:420px}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header>
+<div class="ttl">
+<h1>SysML v2 dependencies</h1>
+<div class="sub">Model <b id="tmodel">-</b> &middot; scanned offline, nothing leaves this file</div>
+</div>
+<div id="tabs" role="tablist">
+<button id="tab1btn" role="tab" aria-selected="true" aria-controls="tab1">Graph</button>
+<button id="tab2btn" role="tab" aria-selected="false" aria-controls="tab2">DSM</button>
+</div>
+</header>
+<div class="ctl">
+<label>Level <select id="lvl"><option value="package">package</option><option value="file">file</option></select></label>
+<span class="hint">Grouped layout applies to package level only.</span>
+</div>
+<main>
+<div id="tab1" role="tabpanel">
+<div class="ctl" id="toolbar">
+<input id="q" type="search" placeholder="Search node" aria-label="Search node">
+<label><input id="ext" type="checkbox" checked> show external stdlib</label>
+<label><input id="grp" type="checkbox"> grouped (compound)</label>
+<span class="hint">Click a node: upstream and downstream highlight. Click background to clear. <span class="cyc">Red: cycle.</span></span>
+</div>
+<div id="cy" role="img" aria-label="Dependency graph"></div>
+</div>
+<div id="tab2" role="tabpanel" hidden>
+<div class="ctl" id="toolbar2"><span class="hint" style="margin-left:0;max-width:none">Row (dependent) depends on column (dependency). Suppliers sort first: normal dependencies below diagonal; above-diagonal marks are feedback inside a cycle. Hover cell for detail.</span></div>
+<div class="dsm-wrap"><table id="dsm"></table></div>
+</div>
+</main>
+<footer>
+<dl class="tb">
+<div><dt>Level</dt><dd id="s-level">-</dd></div>
+<div><dt>Files</dt><dd id="s-files">-</dd></div>
+<div><dt>Nodes</dt><dd id="s-nodes">-</dd></div>
+<div><dt>Edges</dt><dd id="s-edges">-</dd></div>
+<div><dt>Cycles</dt><dd id="s-cycles">-</dd></div>
+<div><dt>Unresolved</dt><dd id="s-unres">-</dd></div>
+<div><dt>Key</dt><dd class="key">
+<span><i></i>package</span><span><i class="sd"></i>stdlib</span><span><i class="un"></i>unresolved</span><span><i class="cy"></i>cycle</span>
+<span><u></u>import</span><span><u class="rf"></u>reference</span><span><u class="al"></u>alias</span><span><u class="cl"></u>feedback</span>
+</dd></div>
+</dl>
+</footer>
+</div>
+<script>__CY_JS__</script>
+<script>__DAGRE_JS__</script>
+<script>
+var DATA = __DATA_JSON__;
+var curLevel = DATA.run_level || "package";
+var cycSet = {}, sccById = {}, byId = {};
+function layoutOpts(dir) { return { name: "dagre", rankDir: dir, nodeSep: 14, rankSep: 70, animate: false }; }
+// Pick the rank direction whose bounding box fits the canvas best (tall column vs wide row).
+function runLayout() {
+  cy.layout(layoutOpts("LR")).run();
+  var bb = cy.elements().boundingBox(), W = cy.width() || 1, H = cy.height() || 1;
+  if (bb.h <= bb.w * 1.4 || cy.nodes().length > 400) return;
+  var lr = Math.min(W / bb.w, H / bb.h);
+  cy.layout(layoutOpts("TB")).run();
+  bb = cy.elements().boundingBox();
+  if (Math.min(W / bb.w, H / bb.h) <= lr) cy.layout(layoutOpts("LR")).run();
+}
+function $(id) { return document.getElementById(id); }
+function setLevel(lvl) {
+  curLevel = lvl;
+  var g = DATA.levels[lvl];
+  byId = {};
+  g.nodes.forEach(function (n) { byId[n.id] = n; });
+  cycSet = {};
+  g.cycle_nodes.forEach(function (id) { cycSet[id] = 1; });
+  sccById = g.scc || {};
+}
+setLevel(curLevel);
+function els(grouped) {
+  var g = DATA.levels[curLevel];
+  var out = [];
+  g.nodes.forEach(function (n) {
+    var el = { data: { id: n.id, label: n.label || n.id, kind: n.kind || "" } };
+    if (grouped && curLevel === "package" && n.parent) el.data.parent = n.parent;
+    out.push(el);
+  });
+  if (grouped && curLevel === "package") {
+    var seen = {};
+    g.nodes.forEach(function (n) {
+      var p = n.parent;
+      while (p) {
+        if (!byId[p] && !seen[p]) { seen[p] = 1; out.push({ data: { id: p, label: p.slice(4) } }); }
+        var pn = byId[p] || null;
+        p = pn ? pn.parent : null;
+      }
+    });
+  }
+  g.edges.forEach(function (e, k) {
+    out.push({ data: { id: "e" + k, source: e.source, target: e.target,
+      kind: e.kind || "", count: e.count || 1 } });
+  });
+  return out;
+}
+var cy = cytoscape({
+  container: $("cy"),
+  elements: els(false),
+  layout: { name: "preset" },
+  wheelSensitivity: 0.25,
+  style: [
+    { selector: "node", style: { "label": "data(label)", "shape": "round-rectangle",
+      "width": "label", "height": 22, "padding": "7px", "text-valign": "center",
+      "text-halign": "center", "font-family": "ui-monospace, Consolas, monospace",
+      "font-size": 10, "color": "#eaf3fa", "background-color": "#1b4d7a",
+      "border-width": 1, "border-color": "#9cc9ea" } },
+    { selector: "node:parent", style: { "shape": "rectangle", "padding": "16px",
+      "text-valign": "top", "text-halign": "center", "color": "#8fb4d0",
+      "background-color": "#7fb2d9", "background-opacity": 0.07,
+      "border-style": "dashed", "border-color": "#7fb2d9", "border-width": 1 } },
+    { selector: "node[kind = \"external_stdlib\"]", style: { "background-color": "#0b2b47",
+      "border-style": "dashed", "border-color": "#8fb4d0", "color": "#8fb4d0" } },
+    { selector: "node[kind = \"unresolved\"], node[kind = \"unpackaged\"]", style: {
+      "background-color": "#0b2b47", "border-style": "dotted",
+      "border-color": "#f3de8a", "color": "#f3de8a" } },
+    { selector: "node[?inCycle]", style: { "border-color": "#ff6f4c",
+      "border-style": "solid", "border-width": 2.5, "background-color": "#4a2a2e",
+      "color": "#eaf3fa" } },
+    { selector: "node.hit, node.focus", style: { "border-color": "#f3de8a",
+      "border-width": 3 } },
+    { selector: "edge", style: { "width": 1.4, "line-color": "#6fa8d4",
+      "target-arrow-shape": "triangle", "target-arrow-color": "#6fa8d4",
+      "arrow-scale": 0.8, "curve-style": "bezier", "opacity": 0.9 } },
+    { selector: "edge[kind *= \"reference\"]", style: { "line-style": "dashed",
+      "line-dash-pattern": [6, 4] } },
+    { selector: "edge[kind = \"alias\"]", style: { "line-style": "dotted" } },
+    { selector: "edge.cycle", style: { "line-color": "#ff6f4c", "width": 2.5,
+      "target-arrow-color": "#ff6f4c", "opacity": 1 } },
+    { selector: ".dim", style: { "opacity": 0.12 } }
+  ]
+});
+function markCycles() {
+  cy.edges().forEach(function (e) {
+    var a = e.data("source"), b = e.data("target");
+    e.removeClass("cycle");
+    if (cycSet[a] && cycSet[b] && sccById[a] !== undefined && sccById[a] === sccById[b]) e.addClass("cycle");
+  });
+  cy.nodes().forEach(function (n) {
+    if (cycSet[n.id()]) n.data("inCycle", 1);
+  });
+}
+markCycles();
+runLayout();
+cy.fit(undefined, 24);
+function stats() {
+  var g = DATA.levels[curLevel];
+  var show = $("ext").checked;
+  var keep = {}, nn = 0, ne = 0, scc = {}, ur = 0;
+  g.nodes.forEach(function (n) {
+    if (show || n.kind !== "external_stdlib") {
+      keep[n.id] = 1; nn++;
+      if (cycSet[n.id]) scc[sccById[n.id]] = 1;
+      if (n.kind === "unresolved") ur++;
+    }
+  });
+  g.edges.forEach(function (e) { if (keep[e.source] && keep[e.target]) ne++; });
+  var nc = Object.keys(scc).length;
+  $("s-level").textContent = curLevel;
+  $("s-files").textContent = DATA.files === undefined ? "-" : DATA.files;
+  $("s-nodes").textContent = nn;
+  $("s-edges").textContent = ne;
+  $("s-cycles").textContent = nc;
+  $("s-cycles").className = nc ? "warn" : "";
+  $("s-unres").textContent = ur;
+  $("tmodel").textContent = DATA.target || "-";
+}
+function rebuild() {
+  cy.elements().remove();
+  var grouped = $("grp").checked;
+  var show = $("ext").checked;
+  var g = DATA.levels[curLevel];
+  var keep = {};
+  g.nodes.forEach(function (n) {
+    if (show || n.kind !== "external_stdlib") keep[n.id] = 1;
+  });
+  var all = els(grouped).filter(function (el) {
+    var d = el.data;
+    if (d.source) return keep[d.source] && keep[d.target];
+    if (keep[d.id]) return true;
+    return grouped && curLevel === "package" && d.id.indexOf("pkg:") === 0;
+  });
+  cy.add(all);
+  runLayout();
+  cy.fit(undefined, 24);
+  markCycles();
+  stats();
+}
+$("ext").addEventListener("change", rebuild);
+$("grp").addEventListener("change", rebuild);
+$("lvl").addEventListener("change", function (ev) {
+  setLevel(ev.target.value);
+  rebuild();
+  if (!$("tab2").hidden) buildDSM();
+});
+cy.on("tap", "node", function (ev) {
+  var n = ev.target;
+  var keep = {};
+  keep[n.id()] = 1;
+  n.predecessors().forEach(function (x) { keep[x.id()] = 1; });
+  n.successors().forEach(function (x) { keep[x.id()] = 1; });
+  cy.elements().forEach(function (x) {
+    x.toggleClass("dim", !keep[x.id()]);
+  });
+  cy.nodes().removeClass("focus");
+  n.addClass("focus");
+});
+cy.on("tap", function (ev) {
+  if (ev.target === cy) cy.elements().removeClass("dim focus");
+});
+$("q").addEventListener("input", function (ev) {
+  var t = ev.target.value.toLowerCase();
+  cy.nodes().removeClass("hit");
+  if (!t) { cy.nodes().removeClass("dim"); cy.fit(); return; }
+  var hits = cy.nodes().filter(function (n) {
+    return String(n.data("label") || "").toLowerCase().indexOf(t) >= 0;
+  });
+  cy.nodes().addClass("dim");
+  hits.removeClass("dim").addClass("hit");
+  if (hits.length) cy.fit(hits, 40);
+});
+function showTab(n) {
+  $("tab1").hidden = n !== 1;
+  $("tab2").hidden = n !== 2;
+  $("tab1btn").setAttribute("aria-selected", n === 1 ? "true" : "false");
+  $("tab2btn").setAttribute("aria-selected", n === 2 ? "true" : "false");
+}
+$("tab1btn").addEventListener("click", function () {
+  showTab(1);
+  cy.resize();
+  cy.fit(undefined, 24);
+});
+$("tab2btn").addEventListener("click", function () {
+  showTab(2);
+  buildDSM();
+});
+function labelOf(id) {
+  if (byId[id]) return byId[id].label || id;
+  return id;
+}
+function buildDSM() {
+  var g = DATA.levels[curLevel];
+  var order = g.dsm_order || [];
+  var pos = {};
+  order.forEach(function (id, k) { pos[id] = k; });
+  var mat = {};
+  g.edges.forEach(function (e) {
+    if (!(e.source in pos) || !(e.target in pos)) return;
+    var key = pos[e.source] + ":" + pos[e.target];
+    if (!mat[key]) mat[key] = [];
+    mat[key].push(e);
+  });
+  var t = $("dsm");
+  t.textContent = "";
+  xcol = -1;
+  var tr = document.createElement("tr");
+  tr.appendChild(document.createElement("th"));
+  order.forEach(function (id) {
+    var th = document.createElement("th");
+    th.className = "col";
+    th.textContent = labelOf(id);
+    th.setAttribute("title", labelOf(id));
+    tr.appendChild(th);
+  });
+  t.appendChild(tr);
+  order.forEach(function (rid, r) {
+    var row = document.createElement("tr");
+    var rh = document.createElement("th");
+    rh.textContent = labelOf(rid);
+    rh.setAttribute("title", labelOf(rid));
+    row.appendChild(rh);
+    order.forEach(function (cid, c) {
+      var td = document.createElement("td");
+      td.className = (r === c) ? "diag" : "";
+      var key = r + ":" + c;
+      if (mat[key]) {
+        var list = mat[key];
+        td.textContent = "x";
+        if (r === c) td.className = "diag";
+        else td.className = (r < c) ? "backward" : "hit";
+        td.setAttribute("title", labelOf(rid) + " -> " + labelOf(cid) +
+          " (" + list[0].kind + ", count " + list.length + ")");
+      }
+      row.appendChild(td);
+    });
+    t.appendChild(row);
+  });
+}
+var xcol = -1;
+function markCol(c) {
+  var rows = $("dsm").rows;
+  if (xcol >= 0) for (var i = 0; i < rows.length; i++) rows[i].cells[xcol].classList.remove("xc");
+  xcol = c;
+  if (c >= 0) for (var j = 0; j < rows.length; j++) rows[j].cells[c].classList.add("xc");
+}
+$("dsm").addEventListener("mouseover", function (ev) {
+  var c = ev.target.closest ? ev.target.closest("td,th") : null;
+  if (!c || $("dsm").rows.length > 201) return;
+  var k = c.cellIndex;
+  if (k !== xcol) markCol(k > 0 ? k : -1);
+});
+$("dsm").addEventListener("mouseleave", function () { markCol(-1); });
+var rzT;
+window.addEventListener("resize", function () {
+  clearTimeout(rzT);
+  rzT = setTimeout(function () { if (!$("tab1").hidden) { cy.resize(); cy.fit(undefined, 24); } }, 150);
+});
+$("lvl").value = curLevel;
+if (DATA.exclude_stdlib) $("ext").checked = false;
+stats();
+</script>
+</body>
+</html>
