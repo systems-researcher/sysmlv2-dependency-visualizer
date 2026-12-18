@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "constraint.stdlib_only": {
+      "verifier_files": {
+        "scripts/check_stdlib_only.py": {
+          "content_hash": "768f130dcd4bfe913708d70652ec7dd945fa5b4edb07c251beffd062e67e4200"
+        }
+      }
+    },
+    "invariant.edge_endpoint_closure": {
+      "verifier_files": {
+        "tests/check_agree_mutations.py": {
+          "content_hash": "40dd430f7eea559a38c7907bb31dd8e65d4333fe4a037104b660db6f39ad2fb4"
+        },
+        "tests/check_parser.py": {
+          "content_hash": "199615b0fec1457bfc7ecfc86db0b817e958f2a45f0cfa65c3728bae598445aa"
+        }
+      }
+    },
+    "component.analyzer": {
+      "verifier_files": {
+        "tests/check_parser.py": {
+          "content_hash": "199615b0fec1457bfc7ecfc86db0b817e958f2a45f0cfa65c3728bae598445aa"
+        }
+      }
+    },
+    "component.renderer": {
+      "verifier_files": {
+        "tests/check_agree_mutations.py": {
+          "content_hash": "40dd430f7eea559a38c7907bb31dd8e65d4333fe4a037104b660db6f39ad2fb4"
+        }
+      }
+    },
+    "operation.analyzer::run": {
+      "signatures": {
+        "scripts::analyze_deps::run": {
+          "file": "scripts/analyze_deps.py",
+          "signature_hash": "6245209d461ebdbdf053a84bd6f4c8624543c9e1fb29ba7208cf7ff05e1b5f3d"
+        }
+      },
+      "verifier_files": {
+        "tests/check_parser.py": {
+          "content_hash": "199615b0fec1457bfc7ecfc86db0b817e958f2a45f0cfa65c3728bae598445aa"
+        }
+      }
+    },
+    "operation.installer::plan": {
+      "signatures": {
+        "install::plan": {
+          "file": "install.py",
+          "signature_hash": "710c01f142f933d2431c6ed1fe58822a9dec7c8d00a00b7a589e066ff7c9d18e"
+        }
+      }
+    },
+    "operation.renderer::select_graph": {
+      "signatures": {
+        "scripts::render::select_graph": {
+          "file": "scripts/render.py",
+          "signature_hash": "ce9372fcc59f23563ee13431956240e0e6b7ba768de00ec071a8876845101c29"
+        }
+      },
+      "verifier_files": {
+        "tests/check_agree_mutations.py": {
+          "content_hash": "40dd430f7eea559a38c7907bb31dd8e65d4333fe4a037104b660db6f39ad2fb4"
+        }
+      }
+    }
+  }
+}

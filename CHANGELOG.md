@@ -11,7 +11,7 @@ uses [Semantic Versioning](https://semver.org/).
 ### Changed
 - Mouse wheel and trackpad zoom on the Graph tab is about four times faster per step.
 
-## [1.0.1] - 2026-12-19
+## [1.0.1] - 2026-12-18
 
 Dashboard controls requested in issue 1, a fix for packages declared in several files, and CI that runs the tests.
 
