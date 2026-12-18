@@ -1,0 +1,4 @@
+assets/*.min.js
+graphify-out/
+.planning/
+docs/assets/fonts/

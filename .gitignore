@@ -8,3 +8,5 @@ brainstorms/
 .zcode/
 release-notes.generated.md
 .cursor/
+.planning/
+graphify-out/
