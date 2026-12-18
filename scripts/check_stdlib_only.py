@@ -13,6 +13,10 @@ TARGETS = sorted(glob.glob(os.path.join(ROOT, "scripts", "*.py"))
 
 
 def main():
+    # ponytail: sys.stdlib_module_names is 3.10+; on 3.9 skip, the 3.12 CI job runs this check.
+    if not hasattr(sys, "stdlib_module_names"):
+        print("skipped: needs Python 3.10+")
+        return 0
     allowed = set(sys.stdlib_module_names) | {"render", "analyze_deps"}
     bad = []
     for path in TARGETS:
