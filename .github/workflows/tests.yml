@@ -1,0 +1,27 @@
+name: tests
+# Deliberate deviation from RR-S-12 ("validate" must not execute checked-out
+# code): this separate workflow runs the repo's own test suite. It stays safe
+# because it triggers on push and pull_request only (never pull_request_target),
+# has read-only permissions and uses no secrets. Branch protection requires the
+# `gate` check from validate.yml, not this one, so the standard's gate is unchanged.
+on: [push, pull_request]
+permissions: read-all
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: parser tests
+        run: python tests/check_parser.py
+      - name: agreement mutation tests
+        run: python tests/check_agree_mutations.py
+      - name: standard library only scan
+        run: python -I -X utf8 scripts/check_stdlib_only.py
+      - name: committed example agreement
+        run: python scripts/check_outputs_agree.py examples/qsysml-output

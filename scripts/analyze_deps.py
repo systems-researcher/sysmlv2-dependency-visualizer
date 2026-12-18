@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.0.1"
 TOOL_NAME = "sysmlv2-dependency-visualizer"
 
 # 97 top-level package names from SysML-v2-Pilot-Implementation (local checkout, path omitted):
@@ -341,17 +341,16 @@ def resolve_one(rel, decl_map, single_names, features, item, warns=None, lastseg
     head = segs[0]
     classification = None
     full = "::".join(segs)
-    if len(segs) > 1 and full in decl_map and len(set(decl_map[full])) == 1:
+    if len(segs) > 1 and full in decl_map:
         node = "pkg:" + full
     else:
         cands = [c for c in ("::".join(segs[:k])
                for k in range(len(segs), 0, -1)) if c in decl_map]
-        dedup = [c for c in cands if len(set(decl_map[c])) == 1]
-        top = dedup[0] if dedup else None
+        top = cands[0] if cands else None
         if top is not None:
             node = "pkg:" + top
             head = top.split("::")[0]
-        elif head in single_names and len(single_names[head]) == 1 and len(set(decl_map[next(iter(single_names[head]))])) == 1:
+        elif head in single_names and len(single_names[head]) == 1:
             node = "pkg:" + next(iter(single_names[head]))
         elif head in single_names:
             classification = "missing_package"
@@ -730,6 +729,14 @@ def analyze_tree(target, out, level="package", exclude_stdlib=False,
             decl_map.setdefault(p["qualified_name"], []).append(rel)
     for q in decl_map:
         decl_map[q] = sorted(set(decl_map[q]))
+    # A qualified name declared in several files is one package (copies of a
+    # library, or a package split over files). Warn once per name, in the
+    # first declaring file, so the reader can see which files were merged.
+    for q in sorted(decl_map):
+        if len(decl_map[q]) > 1:
+            file_warns[decl_map[q][0]].append({"file": decl_map[q][0], "message":
+                "package '%s' is declared in %d files (%s); treated as one package"
+                % (q, len(decl_map[q]), ", ".join(decl_map[q]))})
     raw_edges = []
     feat_hits = []
     for full, rel in files:

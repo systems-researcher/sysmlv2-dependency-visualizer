@@ -3,7 +3,7 @@
 # SysML v2 dependency visualizer
 
 ![licence MIT](https://img.shields.io/badge/licence-MIT-blue)
-![version 1.0.0](https://img.shields.io/badge/version-1.0.0-informational)
+![version 1.0.1](https://img.shields.io/badge/version-1.0.1-informational)
 ![skills 1](https://img.shields.io/badge/skills-1-informational)
 ![tested with Claude Code](https://img.shields.io/badge/tested%20with-Claude%20Code-orange)
 
@@ -32,9 +32,9 @@ flowchart LR
 Paste this into your coding agent (Claude Code, Codex, Gemini CLI, Copilot CLI or Cursor):
 
 ```text
-Install sysmlv2-dependency-visualizer v1.0.0 from https://github.com/systems-researcher/sysmlv2-dependency-visualizer.
+Install sysmlv2-dependency-visualizer v1.0.1 from https://github.com/systems-researcher/sysmlv2-dependency-visualizer.
 1. Read README.md and docs/skill-usage.md in that repository first.
-2. Check prerequisites: Python 3.8 or newer is on PATH (use python on Windows, python3 elsewhere).
+2. Check prerequisites: Python 3 is on PATH (use python on Windows, python3 elsewhere).
 3. Clone the repository and run: python install.py   (add --agent codex, gemini, copilot, openclaw, or cursor for other hosts)
 4. Verify: run python install.py --dry-run and confirm the target path, then run the analyser on any folder with a .sysml file and check that dependencies.html is written.
 5. Tell me the licence (MIT) and where the skill was installed.
@@ -42,7 +42,7 @@ Install sysmlv2-dependency-visualizer v1.0.0 from https://github.com/systems-res
 
 ## Prerequisites
 
-- Python 3.8 or newer. On Windows use `python` or `py -3`. On Linux and macOS use `python3`.
+- Python 3 (developed on 3.14, CI runs 3.9 and 3.12). On Windows use `python` or `py -3`. On Linux and macOS use `python3`.
 - A browser to open the dashboard. Any modern one works, offline.
 
 ## Install
@@ -83,7 +83,7 @@ Run on QSysML (35 files, 51 packages, 113 edges, 2 package cycles) with the comm
 
 ## Known limits
 
-A regex lexer reads the files, so this is not a full SysML v2 grammar parser and name resolution is package level only. A top-level package declared in several files resolves as unresolved, so cycles through it go unreported. Full list in [SKILL.md](SKILL.md).
+A regex lexer reads the files, so this is not a full SysML v2 grammar parser and name resolution is package level only. A package declared in several files (copies of a library, or a package split over files) is treated as one package, so a file-level view shows edges to every copy. Full list in [SKILL.md](SKILL.md).
 
 ## Licence
 
@@ -95,4 +95,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT
 
 ## Support
 
-Questions and bugs: [open an issue](https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues). Security reports: see [SECURITY.md](SECURITY.md). Version history: [CHANGELOG.md](CHANGELOG.md), current version 1.0.0.
+Questions and bugs: [open an issue](https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues). Security reports: see [SECURITY.md](SECURITY.md). Version history: [CHANGELOG.md](CHANGELOG.md), current version 1.0.1.

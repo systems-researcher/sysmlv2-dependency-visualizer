@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="SysML v2 dependency visualizer: offline graph and cycles">
 <meta name="twitter:image" content="https://systems-researcher.github.io/sysmlv2-dependency-visualizer/assets/og.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SysML v2 dependency visualizer","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux, macOS","softwareVersion":"1.0.0","license":"https://opensource.org/license/mit","url":"https://systems-researcher.github.io/sysmlv2-dependency-visualizer/","codeRepository":"https://github.com/systems-researcher/sysmlv2-dependency-visualizer","description":"Offline dependency graph, matrix and cycle report for any SysML v2 model."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SysML v2 dependency visualizer","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux, macOS","softwareVersion":"1.0.1","license":"https://opensource.org/license/mit","url":"https://systems-researcher.github.io/sysmlv2-dependency-visualizer/","codeRepository":"https://github.com/systems-researcher/sysmlv2-dependency-visualizer","description":"Offline dependency graph, matrix and cycle report for any SysML v2 model."}
 </script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
@@ -83,6 +83,8 @@
       <span class="side-k">DSM</span>
       Dependency structure matrix. Each row depends on its column. Suppliers sort first, so a mark above the diagonal is feedback inside one cycle.
     </aside>
+    <p>The graph tab opens grouped by package hierarchy when the model has nested packages. Select a package you do not need and hide it, restore everything with one click, tidy the layout after dragging nodes, or export the view as a PNG. All of it runs offline in the page.</p>
+
     <p>The dashboard has two views. The graph tab pans, zooms, searches, groups packages by parent and highlights upstream and downstream from any node. The matrix tab orders packages so ordinary dependencies sit below the diagonal and cycle feedback stands out in red.</p>
   </section>
 
@@ -168,7 +170,7 @@ python install.py</code></pre>
     <ul class="bounds">
       <li><b>No full name resolution.</b> <span>Matching is by package. Features and nested element names are not resolved.</span></li>
       <li><b>No filter evaluation.</b> <span>Imports with <code>filter</code> clauses are recorded with a warning. The filter itself is not evaluated.</span></li>
-      <li><b>A top-level package declared in several files resolves as unresolved.</b> <span>Cycles through it go unreported, a known limit on large libraries.</span></li>
+      <li><b>Copies of a package count as one.</b> <span>A package declared in several files is merged into one node, so a file-level view shows edges to every copy.</span></li>
       <li><b>Large Mermaid diagrams.</b> <span>Renderers stop near 500 edges. Use the HTML or DOT output for big trees.</span></li>
     </ul>
   </section>

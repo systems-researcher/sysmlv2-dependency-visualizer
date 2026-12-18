@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-Python 3.8 or newer. Nothing else to install. The skill needs a folder of `.sysml` or `.kerml` files and a folder to write results to.
+Python 3 (developed on 3.14, CI runs 3.9 and 3.12). Nothing else to install. The skill needs a folder of `.sysml` or `.kerml` files and a folder to write results to.
 
 ## Invoke it
 
@@ -42,7 +42,9 @@ flowchart TD
 
 1. Add `--exclude-stdlib` to remove standard-library nodes from every output.
 2. Add `--level file` to see file-to-file dependencies instead of package-to-package.
-3. In the dashboard, tick "grouped" on the Graph tab to nest packages under their parents.
+3. In the dashboard, the Graph tab nests packages under their parents by default for smaller models (untick "grouped" for a flat view).
+4. Click a package you do not need, then "Hide selected". "Restore hidden" brings them all back. Hidden packages also leave the matrix and the counts.
+5. "Tidy layout" re-runs the layout after you drag nodes. "Export PNG" saves the current graph as an image.
 
 ## Outputs
 
@@ -61,6 +63,6 @@ flowchart TD
 | Exit code 2, target cannot be listed | Check the path and permissions. |
 | Warnings about a directory | A subfolder could not be read. It is skipped and listed under `warnings` in the JSON. |
 | `python3` opens the Microsoft Store on Windows | Use `python` or `py -3`. |
-| Many `unresolved` targets | The model imports packages that are not in the folder, or the package is declared in several files. See the known limits in `SKILL.md`. |
+| Many `unresolved` targets | The model imports packages that are not in the folder, or its package name is declared under two different parents. See the known limits in `SKILL.md`. |
 
 Defects and ideas go to the [issue tracker](https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues).

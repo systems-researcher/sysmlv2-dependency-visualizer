@@ -5,4 +5,5 @@ graph nodes=73 (level package), title block level/files/nodes/edges/cycles/unres
 external toggle off: nodes=57
 file-level nodes=35
 dsm dom hit=109 backward=4
-tools: python playwright headless chromium, file:// load, blueprint dashboard v1.0.0
+v1.0.1 controls (probe v101_probe.py): hide selected 69 -> 68 non-parent nodes and matrix rows 74 -> 73, restore returns 69 and 74; tidy restores layout position; PNG export 6001x1194; grouped by default; file-level graph fills 91 percent of canvas height
+tools: python playwright headless chromium, file:// load, blueprint dashboard v1.0.1
