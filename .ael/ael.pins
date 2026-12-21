@@ -3,7 +3,7 @@
     "constraint.stdlib_only": {
       "verifier_files": {
         "scripts/check_stdlib_only.py": {
-          "content_hash": "9f6d97719d4a6748b06ea3b1fc1d9c68c905442cf3d031c78ac33bf80190fd07"
+          "content_hash": "c4417b7442531fc580128ec389406470dc9e731cd247d03fc949776c9a7ac89b"
         }
       }
     },
