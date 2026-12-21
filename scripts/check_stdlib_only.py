@@ -20,15 +20,17 @@ def main():
     allowed = set(sys.stdlib_module_names) | {"render", "analyze_deps", "install"}
     bad = []
     for path in TARGETS:
+        # ponytail: the optional browser test may import playwright and Pillow (it skips those legs when absent); runtime scripts may not.
+        extra = {"playwright", "PIL"} if os.path.basename(path) == "check_dashboard_ui.py" else set()
         with open(path, encoding="utf-8") as fh:
             tree = ast.parse(fh.read(), path)
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for a in node.names:
-                    if a.name.split(".")[0] not in allowed:
+                    if a.name.split(".")[0] not in allowed | extra:
                         bad.append("%s: %s" % (path, a.name))
             elif isinstance(node, ast.ImportFrom):
-                if node.module and node.module.split(".")[0] not in allowed:
+                if node.module and node.module.split(".")[0] not in allowed | extra:
                     bad.append("%s: %s" % (path, node.module))
     if bad:
         for b in bad:

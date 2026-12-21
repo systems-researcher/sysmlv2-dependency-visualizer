@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render
 
-TOOL_VERSION = "1.0.2"
+TOOL_VERSION = "1.0.3"
 TOOL_NAME = "sysmlv2-dependency-visualizer"
 
 # 97 top-level package names from SysML-v2-Pilot-Implementation (local checkout, path omitted):

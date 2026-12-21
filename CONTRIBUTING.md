@@ -16,6 +16,7 @@ python tests/check_parser.py
 python tests/check_agree_mutations.py
 python -I -X utf8 scripts/check_stdlib_only.py
 python scripts/check_outputs_agree.py examples/qsysml-output
+python tests/check_dashboard_ui.py   # needs Playwright, skips without it
 python scripts/check_release.py
 ```
 

@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="SysML v2 dependency visualizer: offline graph and cycles">
 <meta name="twitter:image" content="https://systems-researcher.github.io/sysmlv2-dependency-visualizer/assets/og.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SysML v2 dependency visualizer","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux, macOS","softwareVersion":"1.0.2","license":"https://opensource.org/license/mit","url":"https://systems-researcher.github.io/sysmlv2-dependency-visualizer/","codeRepository":"https://github.com/systems-researcher/sysmlv2-dependency-visualizer","description":"Offline dependency graph, matrix and cycle report for any SysML v2 model."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SysML v2 dependency visualizer","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux, macOS","softwareVersion":"1.0.3","license":"https://opensource.org/license/mit","url":"https://systems-researcher.github.io/sysmlv2-dependency-visualizer/","codeRepository":"https://github.com/systems-researcher/sysmlv2-dependency-visualizer","description":"Offline dependency graph, matrix and cycle report for any SysML v2 model."}
 </script>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
@@ -85,7 +85,7 @@
     </aside>
     <p>The graph tab opens grouped by package hierarchy when the model has nested packages. Select a package you do not need and hide it, restore everything with one click, tidy the layout after dragging nodes, or export the view as a PNG. All of it runs offline in the page.</p>
 
-    <p>The dashboard has two views. The graph tab pans, zooms, searches, groups packages by parent and highlights upstream and downstream from any node. The matrix tab orders packages so ordinary dependencies sit below the diagonal and cycle feedback stands out in red.</p>
+    <p>The dashboard has two views. The graph tab pans, zooms, searches, groups packages by parent and highlights upstream and downstream from any node. Undo (or Ctrl+Z) steps back through hides and drags, several edges between one pair draw as one labelled import+reference edge, and the exported PNG carries the key. The matrix tab orders packages so ordinary dependencies sit below the diagonal and cycle feedback stands out in red.</p>
   </section>
 
   <section class="sec" id="agents" aria-labelledby="h-agents">

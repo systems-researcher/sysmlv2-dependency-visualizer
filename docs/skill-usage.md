@@ -44,7 +44,7 @@ flowchart TD
 2. Add `--level file` to see file-to-file dependencies instead of package-to-package.
 3. In the dashboard, the Graph tab nests packages under their parents by default for smaller models (untick "grouped" for a flat view).
 4. Click a package you do not need, then "Hide selected". "Restore hidden" brings them all back. Hidden packages also leave the matrix and the counts.
-5. "Tidy layout" re-runs the layout after you drag nodes. "Export PNG" saves the current graph as an image.
+5. "Tidy layout" re-runs the layout after you drag nodes. "Undo" (or Ctrl+Z) steps back through hide, restore, drag and tidy. "Export PNG" saves the current graph as an image with the key underneath.
 
 ## Outputs
 

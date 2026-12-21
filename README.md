@@ -3,7 +3,7 @@
 # SysML v2 dependency visualizer
 
 ![licence MIT](https://img.shields.io/badge/licence-MIT-blue)
-![version 1.0.2](https://img.shields.io/badge/version-1.0.2-informational)
+![version 1.0.3](https://img.shields.io/badge/version-1.0.3-informational)
 ![skills 1](https://img.shields.io/badge/skills-1-informational)
 ![tested with Claude Code](https://img.shields.io/badge/tested%20with-Claude%20Code-orange)
 
@@ -13,7 +13,7 @@ Offline SysML v2 dependency analyser and visualiser agent skill for Claude Code,
 
 ## What it is
 
-Point one command at any folder of `.sysml` and `.kerml` files. It reads packages and every `import` form, then writes `dependencies.json`, Mermaid, Graphviz DOT and a single-file HTML dashboard with an interactive graph and a dependency structure matrix. It is for model authors and reviewers who need to see which packages depend on which, and where the cycles are.
+Point one command at any folder of `.sysml` and `.kerml` files. It reads packages and every `import` form, then writes `dependencies.json`, Mermaid, Graphviz DOT and a single-file HTML dashboard with an interactive graph and a dependency structure matrix. It is for model authors and reviewers who need to see which packages depend on which, and where the cycles are. In the dashboard you can hide packages, tidy the layout, undo with Ctrl+Z and export a PNG that carries the key. Several edges between one pair of packages draw as one labelled edge such as `import+reference (3)`.
 
 Python 3 standard library only. No network access when it runs or when you open the dashboard.
 
@@ -32,7 +32,7 @@ flowchart LR
 Paste this into your coding agent (Claude Code, Codex, Gemini CLI, Copilot CLI or Cursor):
 
 ```text
-Install sysmlv2-dependency-visualizer v1.0.2 from https://github.com/systems-researcher/sysmlv2-dependency-visualizer.
+Install sysmlv2-dependency-visualizer v1.0.3 from https://github.com/systems-researcher/sysmlv2-dependency-visualizer.
 1. Read README.md and docs/skill-usage.md in that repository first.
 2. Check prerequisites: Python 3 is on PATH (use python on Windows, python3 elsewhere).
 3. Clone the repository and run: python install.py   (add --agent codex, gemini, copilot, openclaw, or cursor for other hosts)
@@ -79,7 +79,7 @@ Open `<output_dir>/dependencies.html`. Walk-throughs, outputs and recovery steps
 
 ## Verified
 
-Run on QSysML (35 files, 51 packages, 113 edges, 2 package cycles) with the committed result in `examples/qsysml-output/`, including offline browser evidence. Checks: `python tests/check_parser.py`, `python tests/check_agree_mutations.py`, `python -I -X utf8 scripts/check_stdlib_only.py`, `python scripts/check_outputs_agree.py examples/qsysml-output`.
+Run on QSysML (35 files, 51 packages, 113 edges, 2 package cycles) with the committed result in `examples/qsysml-output/`, including offline browser evidence. Checks: `python tests/check_parser.py`, `python tests/check_agree_mutations.py`, `python -I -X utf8 scripts/check_stdlib_only.py`, `python scripts/check_outputs_agree.py examples/qsysml-output`, and `python tests/check_dashboard_ui.py` (needs Playwright, skips without it).
 
 ## Known limits
 
@@ -95,4 +95,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT
 
 ## Support
 
-Questions and bugs: [open an issue](https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues). Security reports: see [SECURITY.md](SECURITY.md). Version history: [CHANGELOG.md](CHANGELOG.md), current version 1.0.2.
+Questions and bugs: [open an issue](https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues). Security reports: see [SECURITY.md](SECURITY.md). Version history: [CHANGELOG.md](CHANGELOG.md), current version 1.0.3.
