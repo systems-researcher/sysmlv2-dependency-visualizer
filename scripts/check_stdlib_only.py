@@ -17,7 +17,7 @@ def main():
     if not hasattr(sys, "stdlib_module_names"):
         print("skipped: needs Python 3.10+")
         return 0
-    allowed = set(sys.stdlib_module_names) | {"render", "analyze_deps"}
+    allowed = set(sys.stdlib_module_names) | {"render", "analyze_deps", "install"}
     bad = []
     for path in TARGETS:
         # ponytail: the optional browser test may import playwright and Pillow (it skips those legs when absent); runtime scripts may not.

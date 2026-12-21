@@ -95,4 +95,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT
 
 ## Support
 
-Questions and bugs: [open an issue](https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues). Security reports: see [SECURITY.md](SECURITY.md). Version history: [CHANGELOG.md](CHANGELOG.md), current version 1.0.1.
+Questions and bugs: [open an issue](https://github.com/systems-researcher/sysmlv2-dependency-visualizer/issues). Security reports: see [SECURITY.md](SECURITY.md). Version history: [CHANGELOG.md](CHANGELOG.md), current version 1.0.2.
