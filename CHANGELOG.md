@@ -6,6 +6,21 @@ All notable changes to sysmlv2-dependency-visualizer are documented here. The fo
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-21
+
+Dashboard fixes from issue 1 feedback.
+
+### Added
+- Undo button and Ctrl+Z on the Graph tab. Undo reverses hide, restore, node drags and Tidy layout (last 50 steps). History clears when the level, grouped mode or stdlib toggle changes.
+- Exported PNG now carries the legend key in a strip below the graph, wrapped to the image width.
+- Several edges between one ordered pair of packages draw as one dashed edge labelled with its kinds and count, such as `import+reference (3)`. Opposite directions stay two edges.
+- UI test `tests/check_dashboard_ui.py` (Playwright, skips cleanly when Playwright is absent, not run by CI).
+
+### Fixed
+- Edges that pass straight through a third package now curve around it. This was the cause of the overlapping Operators and QStates lines on QSysML: the Utility to QStates edge was drawn across the Operators box.
+- Parallel edges between the same pair spread wider.
+- Edge label style no longer logs one console warning per edge.
+
 ## [1.0.2] - 2026-12-18
 
 ### Changed

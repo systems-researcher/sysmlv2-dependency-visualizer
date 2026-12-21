@@ -106,6 +106,7 @@ footer{border-top:1px solid var(--line)}
 .key u.al{border-top-style:dotted}
 .key u.cl{border-top-color:var(--redline)}
 .key u.cd{border-top:2px dashed var(--redline)}
+.key u.mxd{border-top-style:dashed}
 @media (max-width:900px){
   body{padding:10px}
   .sheet{height:auto;min-height:calc(100vh - 20px)}
@@ -143,9 +144,10 @@ footer{border-top:1px solid var(--line)}
 <label><input id="grp" type="checkbox"> grouped (compound)</label>
 <button class="btn" id="hide" type="button" disabled>Hide selected</button>
 <button class="btn" id="restore" type="button" disabled>Restore hidden</button>
+<button class="btn" id="undo" type="button" disabled aria-label="Undo last change">Undo</button>
 <button class="btn" id="tidy" type="button">Tidy layout</button>
 <button class="btn" id="png" type="button">Export PNG</button>
-<span class="hint">Click a node: upstream and downstream highlight, then hide it if it is not relevant. Click background to clear. <span class="cyc">Red: cycle.</span></span>
+<span class="hint">Click a node: upstream and downstream highlight, then hide it if it is not relevant. Undo restores the last change (Ctrl+Z). Click background to clear. <span class="cyc">Red: cycle.</span></span>
 </div>
 <div id="cy" role="img" aria-label="Dependency graph"></div>
 </div>
@@ -164,7 +166,7 @@ footer{border-top:1px solid var(--line)}
 <div><dt>Unresolved</dt><dd id="s-unres">-</dd></div>
 <div><dt>Key</dt><dd class="key">
 <span><i></i>package</span><span><i class="sd"></i>stdlib</span><span><i class="un"></i>unresolved</span><span><i class="cy"></i>cycle</span>
-<span><u></u>import</span><span><u class="rf"></u>reference</span><span><u class="al"></u>alias</span><span><u class="cl"></u>cycle edge</span><span><u class="cd"></u>cycle reference</span>
+<span><u></u>import</span><span><u class="rf"></u>reference</span><span><u class="al"></u>alias</span><span><u class="cl"></u>cycle edge</span><span><u class="cd"></u>cycle reference</span><span><u class="mxd"></u>import+reference</span>
 </dd></div>
 </dl>
 </footer>
@@ -174,7 +176,7 @@ footer{border-top:1px solid var(--line)}
 <script>
 var DATA = __DATA_JSON__;
 var curLevel = DATA.run_level || "package";
-var cycSet = {}, sccById = {}, byId = {}, hidden = {}, selId = null;
+var cycSet = {}, sccById = {}, byId = {}, hidden = {}, selId = null, hist = [], grabPos = null;
 function fitAll() { if (cy.nodes().length) cy.fit(cy.nodes(), 24); }
 function layoutOpts(dir) { return { name: "dagre", rankDir: dir, nodeSep: 14, rankSep: 70, animate: false }; }
 // Pick the rank direction whose bounding box fits the canvas best (tall column vs wide row).
@@ -223,9 +225,33 @@ function els(grouped) {
       }
     });
   }
-  g.edges.forEach(function (e, k) {
-    out.push({ data: { id: "e" + k, source: e.source, target: e.target,
-      kind: e.kind || "", count: e.count || 1 } });
+  var groups = {}, order = [];
+  g.edges.forEach(function (e) {
+    var key = e.source + "\0" + e.target;
+    if (!groups[key]) { groups[key] = []; order.push(key); }
+    groups[key].push(e);
+  });
+  order.forEach(function (key, i) {
+    var rows = groups[key];
+    if (rows.length === 1) {
+      var s = rows[0];
+      out.push({ data: { id: "e" + i, source: s.source, target: s.target,
+        kind: s.kind || "", count: s.count || 1 } });
+      return;
+    }
+    var kinds = {}, total = 0;
+    rows.forEach(function (r) {
+      total += (r.count || 1);
+      String(r.kind || "").split("/").forEach(function (part) {
+        if (part) kinds[part] = 1;
+      });
+    });
+    var names = Object.keys(kinds).sort();
+    var k = names.join("+");
+    out.push({ data: { id: "e" + i, source: rows[0].source,
+      target: rows[0].target, kind: k, count: total,
+      label: k + " (" + total + ")" },
+      classes: names.length > 1 ? "mixed" : "" });
   });
   return out;
 }
@@ -260,10 +286,15 @@ var cy = cytoscape({
       "border-width": 3 } },
     { selector: "edge", style: { "width": 1.4, "line-color": "#6fa8d4",
       "target-arrow-shape": "triangle", "target-arrow-color": "#6fa8d4",
-      "arrow-scale": 0.8, "curve-style": "bezier", "opacity": 0.9 } },
+      "arrow-scale": 0.8, "curve-style": "bezier", "opacity": 0.9,
+"control-point-step-size": 80 } },
+    { selector: "edge[label]", style: { "label": "data(label)",
+      "text-rotation": "autorotate", "font-size": 9, "color": "#8fb4d0" } },
     { selector: "edge[kind *= \"reference\"]", style: { "line-style": "dashed",
       "line-dash-pattern": [6, 4] } },
-    { selector: "edge[kind = \"alias\"]", style: { "line-style": "dotted" } },
+    { selector: "edge.mixed", style: { "line-style": "dashed",
+"line-dash-pattern": [6, 4] } },
+{ selector: "edge[kind *= \"alias\"]", style: { "line-style": "dotted" } },
     { selector: "edge.cycle", style: { "line-color": "#ff6f4c", "width": 2.5,
       "target-arrow-color": "#ff6f4c", "opacity": 1 } },
     { selector: ".dim", style: { "opacity": 0.12 } }
@@ -308,6 +339,7 @@ function stats() {
   var hc = Object.keys(hidden).length;
   $("restore").disabled = !hc;
   $("restore").textContent = hc ? "Restore hidden (" + hc + ")" : "Restore hidden";
+  $("undo").disabled = !hist.length;
   $("hide").disabled = !selId;
 }
 function rebuild() {
@@ -329,12 +361,14 @@ function rebuild() {
   markCycles();
   runLayout();
   fitAll();
+  curvePassThrough();
   stats();
 }
-$("ext").addEventListener("change", rebuild);
-$("grp").addEventListener("change", rebuild);
+$("ext").addEventListener("change", function () { hist = []; rebuild(); });
+$("grp").addEventListener("change", function () { hist = []; rebuild(); });
 $("lvl").addEventListener("change", function (ev) {
   setLevel(ev.target.value);
+  hist = [];
   selId = null;
   rebuild();
   if (!$("tab2").hidden) buildDSM();
@@ -361,16 +395,152 @@ function refresh() {
   rebuild();
   if (!$("tab2").hidden) buildDSM();
 }
+// Undo history (cap 50) and pass-through edge curving.
+function allPos() {
+  var p = {};
+  cy.nodes().forEach(function (n) { p[n.id()] = { x: n.position("x"), y: n.position("y") }; });
+  return p;
+}
+function pushHist(entry) {
+  hist.push(entry);
+  if (hist.length > 50) hist.shift();
+  $("undo").disabled = false;
+}
+function segHitsBox(x1, y1, x2, y2, b) {
+  if (x1 > b.x1 && x1 < b.x2 && y1 > b.y1 && y1 < b.y2) return true;
+  if (x2 > b.x1 && x2 < b.x2 && y2 > b.y1 && y2 < b.y2) return true;
+  var dx = x2 - x1, dy = y2 - y1, t, u;
+  function cross(ax, ay, bx, by) { return ax * by - ay * bx; }
+  function hit(px, py, qx, qy, rx, ry, sx, sy) {
+    var d = cross(qx - px, qy - py, sx - rx, sy - ry);
+    if (!d) return false;
+    t = cross(rx - px, ry - py, sx - rx, sy - ry) / d;
+    u = cross(rx - px, ry - py, qx - px, qy - py) / d;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  }
+  return hit(x1, y1, x2, y2, b.x1, b.y1, b.x2, b.y1) ||
+    hit(x1, y1, x2, y2, b.x2, b.y1, b.x2, b.y2) ||
+    hit(x1, y1, x2, y2, b.x2, b.y2, b.x1, b.y2) ||
+    hit(x1, y1, x2, y2, b.x1, b.y2, b.x1, b.y1);
+}
+function curvePassThrough() {
+  var boxes = [];
+  cy.nodes(":childless").forEach(function (n) {
+    if (!n.visible()) return;
+    var b = n.boundingBox(), anc = {};
+    n.ancestors().forEach(function (p) { anc[p.id()] = 1; });
+    boxes.push({ id: n.id(), anc: anc, x1: b.x1 - 8, y1: b.y1 - 8, x2: b.x2 + 8, y2: b.y2 + 8 });
+  });
+  function usable(bx, aid, bid) { return bx.id !== aid && bx.id !== bid && !bx.anc[aid] && !bx.anc[bid]; }
+  // Boxes touched by the quadratic curve P0, C, P2 (sampled), skipping the edge's own endpoints.
+  function crossings(x0, y0, cx1, cy1, x2, y2, aid, bid) {
+    var lx1 = Math.min(x0, cx1, x2), lx2 = Math.max(x0, cx1, x2);
+    var ly1 = Math.min(y0, cy1, y2), ly2 = Math.max(y0, cy1, y2);
+    var ns = Math.min(200, Math.max(81, Math.ceil(Math.hypot(x2 - x0, y2 - y0) / 20)));
+    var n = 0;
+    for (var i = 0; i < boxes.length; i++) {
+      var bx = boxes[i];
+      if (bx.x2 < lx1 || bx.x1 > lx2 || bx.y2 < ly1 || bx.y1 > ly2 || !usable(bx, aid, bid)) continue;
+      for (var k = 1; k < ns; k++) {
+        var s = k / ns, u = 1 - s;
+        var px = u * u * x0 + 2 * u * s * cx1 + s * s * x2;
+        var py = u * u * y0 + 2 * u * s * cy1 + s * s * y2;
+        if (px > bx.x1 && px < bx.x2 && py > bx.y1 && py < bx.y2) { n++; break; }
+      }
+    }
+    return n;
+  }
+  cy.edges().forEach(function (e) {
+    e.removeClass("passthrough");
+    e.removeStyle();
+    if (!e.visible()) return;
+    var a = e.source(), b = e.target();
+    if (!a.length || !b.length || a.id() === b.id()) return;
+    var x1 = a.position("x"), y1 = a.position("y");
+    var x2 = b.position("x"), y2 = b.position("y");
+    var len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 1e-9) return;
+    var aid = a.id(), bid = b.id(), flagged = false;
+    for (var i = 0; i < boxes.length; i++) {
+      if (usable(boxes[i], aid, bid) && segHitsBox(x1, y1, x2, y2, boxes[i])) { flagged = true; break; }
+    }
+    if (!flagged) return;
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    var px = -(y2 - y1) / len, py = (x2 - x1) / len;
+    var base = crossings(x1, y1, mx, my, x2, y2, aid, bid);
+    var best = base, bestD = 0;
+    for (var m = 1; m <= 12 && best > 0; m++) {
+      for (var sg = 1; sg >= -1; sg -= 2) {
+        var d = sg * m * 50;
+        var c = crossings(x1, y1, mx + px * d, my + py * d, x2, y2, aid, bid);
+        if (c < best || (c === best && bestD !== 0 && Math.abs(d) < Math.abs(bestD))) { best = c; bestD = d; }
+        if (best === 0) break;
+      }
+    }
+    if (bestD === 0) return;
+    e.addClass("passthrough");
+    e.style({ "curve-style": "unbundled-bezier",
+      "control-point-distances": [bestD],
+      "control-point-weights": [0.5] });
+  });
+}
+function undo() {
+  var entry = hist.pop();
+  if (!entry) return;
+  if (entry.t === "hidden") {
+    hidden = {};
+    Object.keys(entry.hidden).forEach(function (id) { hidden[id] = 1; });
+    rebuild();
+    var pos = entry.pos || {};
+    cy.nodes().forEach(function (n) {
+      if (pos[n.id()]) n.position(pos[n.id()]);
+    });
+  } else if (entry.t === "pos") {
+    Object.keys(entry.pos).forEach(function (id) {
+      var n = cy.getElementById(id);
+      if (n.length) n.position(entry.pos[id]);
+    });
+  }
+  curvePassThrough();
+  stats();
+  if (!$("tab2").hidden) buildDSM();
+}
+$("undo").addEventListener("click", undo);
+document.addEventListener("keydown", function (ev) {
+  if (!(ev.ctrlKey || ev.metaKey)) return;
+  if (String(ev.key).toLowerCase() !== "z") return;
+  if (ev.shiftKey) return;
+  var tgt = ev.target;
+  if (tgt && (tgt.tagName === "INPUT" || tgt.tagName === "SELECT" ||
+      tgt.tagName === "TEXTAREA" || tgt.isContentEditable)) return;
+  ev.preventDefault();
+  undo();
+});
+cy.on("grab", "node", function () { grabPos = allPos(); });
+cy.on("dragfree", "node", function (ev) {
+  var n = ev.target, moved = false;
+  if (grabPos && grabPos[n.id()]) {
+    var q = grabPos[n.id()];
+    moved = Math.hypot(n.position("x") - q.x, n.position("y") - q.y) > 1;
+  }
+  if (moved) pushHist({ t: "pos", pos: grabPos });
+  grabPos = null;
+  curvePassThrough();
+});
+cy.on("layoutstop", curvePassThrough);
 $("hide").addEventListener("click", function () {
   if (!selId) return;
+  pushHist({ t: "hidden", hidden: Object.assign({}, hidden), pos: allPos() });
   hidden[selId] = 1;
   refresh();
 });
 $("restore").addEventListener("click", function () {
+  pushHist({ t: "hidden", hidden: Object.assign({}, hidden), pos: allPos() });
   hidden = {};
   refresh();
 });
 $("tidy").addEventListener("click", function () {
+  pushHist({ t: "pos", pos: allPos() });
   cy.elements().removeClass("dim focus hit");
   $("q").value = "";
   selId = null;
@@ -381,12 +551,103 @@ $("tidy").addEventListener("click", function () {
 $("png").addEventListener("click", function () {
   var bb = cy.nodes().boundingBox();
   var sc = Math.max(0.5, Math.min(2, 6000 / Math.max(bb.w, bb.h, 1)));
-  var a = document.createElement("a");
-  a.href = cy.png({ full: true, scale: sc, bg: "#0b2b47" });
-  a.download = "dependencies-" + curLevel + ".png";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  var src = cy.png({ full: true, scale: sc, bg: "#0b2b47" });
+  var name = "dependencies-" + curLevel + ".png";
+  function savePng(href) {
+    var a = document.createElement("a");
+    a.href = href;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  var img = new Image();
+  img.onload = function () {
+    try {
+      var css = function (el) { return getComputedStyle(el); };
+      var items = [];
+      document.querySelectorAll(".key span").forEach(function (s) {
+        items.push({ text: s.textContent.trim(), sw: s.querySelector("i, u") });
+      });
+      var fs = Math.max(9, Math.round(11 * sc));
+      var font = fs + "px ui-monospace, Consolas, monospace";
+      var meas = document.createElement("canvas").getContext("2d");
+      meas.font = font;
+      var pad = Math.round(10 * sc), gap = Math.round(8 * sc);
+      var swW = Math.round(22 * sc);
+      var widths = items.map(function (it) {
+        return swW + gap + meas.measureText(it.text).width;
+      });
+      var widest = widths.reduce(function (m, w) { return Math.max(m, w); }, 0);
+      var cw = Math.max(img.width, Math.ceil(widest + pad * 2));
+      var avail = cw - pad * 2;
+      var rows = [[]], rw = 0;
+      items.forEach(function (it, i) {
+        var cur = rows[rows.length - 1];
+        var w = widths[i] + (cur.length ? gap * 2 : 0);
+        if (cur.length && rw + w > avail) { rows.push([]); rw = 0; w = widths[i]; }
+        rows[rows.length - 1].push(i);
+        rw += w;
+      });
+      var rowStep = Math.max(Math.round(28 * sc), fs + 8);
+      var baseStrip = Math.round(56 * sc);
+      var strip = baseStrip + (rows.length - 1) * rowStep;
+      var c = document.createElement("canvas");
+      c.width = cw;
+      c.height = img.height + strip;
+      var x = c.getContext("2d");
+      x.fillStyle = "#0b2b47";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, Math.round((cw - img.width) / 2), 0);
+      x.font = font;
+      x.textBaseline = "middle";
+      var swH = Math.max(4, Math.round(10 * sc));
+      var textCol = css(document.querySelector(".key")).color;
+      rows.forEach(function (row, r) {
+        var rowW = -gap * 2;
+        row.forEach(function (i) { rowW += widths[i] + gap * 2; });
+        var sx = Math.max(pad, (cw - rowW) / 2);
+        var midY = img.height + baseStrip / 2 + r * rowStep;
+        row.forEach(function (i) {
+          var it = items[i], ix = sx;
+          if (it.sw) {
+            var st = css(it.sw);
+            if (it.sw.tagName === "I") {
+              x.fillStyle = st.backgroundColor;
+              x.fillRect(ix, midY - swH / 2, swW, swH);
+              x.strokeStyle = st.borderColor;
+              x.lineWidth = 1;
+              if (st.borderStyle === "dashed") x.setLineDash([4, 3]);
+              else if (st.borderStyle === "dotted") x.setLineDash([2, 2]);
+              else x.setLineDash([]);
+              x.strokeRect(ix + 0.5, midY - swH / 2 + 0.5, swW - 1, swH - 1);
+              x.setLineDash([]);
+            } else {
+              x.strokeStyle = st.borderTopColor;
+              x.lineWidth = Math.max(1, Math.round(2 * sc));
+              if (st.borderTopStyle === "dashed") x.setLineDash([6, 4]);
+              else if (st.borderTopStyle === "dotted") x.setLineDash([2, 2]);
+              else x.setLineDash([]);
+              x.beginPath();
+              x.moveTo(ix, midY);
+              x.lineTo(ix + swW, midY);
+              x.stroke();
+              x.setLineDash([]);
+            }
+            ix += swW + gap;
+          }
+          x.fillStyle = textCol;
+          x.fillText(it.text, ix, midY);
+          sx += widths[i] + gap * 2;
+        });
+      });
+      savePng(c.toDataURL("image/png"));
+    } catch (err) {
+      savePng(src);
+    }
+  };
+  img.onerror = function () { savePng(src); };
+  img.src = src;
 });
 $("q").addEventListener("input", function (ev) {
   var t = ev.target.value.toLowerCase();
